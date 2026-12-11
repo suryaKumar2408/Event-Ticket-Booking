@@ -1,18 +1,22 @@
 @import 'tailwindcss';
 
 :root {
-  --surface: #faf9f6;
-  --ink: #111315;
-  --muted-ink: #696a68;
-  --hairline: #d9d7d1;
-  --terracotta: #d94e34;
-  --amber: #c87d20;
+  --surface: #ebebd8;
+  --ink: #455230;
+  --muted-ink: #9ba685;
+  --hairline: #9ba685;
+  --moss: #637545;
+  --sage: #9ba685;
+  --error: #a63a2b;
+  --terracotta: #637545;
+  --amber: #637545;
   --display-font: 'Newsreader', Georgia, serif;
   --body-font: 'DM Sans', 'Segoe UI', sans-serif;
+  --sunset-depth: 0%;
 
   font-family: var(--body-font);
   color: var(--ink);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -21,11 +25,35 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   line-height: 1.5;
+  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
+  transition: background-color 240ms linear;
 }
 
 #root {
   min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.tabular-data,
+.tabular-data * {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

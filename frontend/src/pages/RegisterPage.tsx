@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../lib/api-client'
 import { AuthLayout } from '../components/AuthLayout'
@@ -9,6 +9,7 @@ type FormErrors = { name?: string; email?: string; password?: string }
 
 export function RegisterPage() {
   const { register } = useAuth()
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,6 +32,7 @@ export function RegisterPage() {
     setIsSubmitting(true)
     try {
       await register({ name: name.trim(), email: email.trim(), password })
+      navigate('/', { replace: true })
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : 'Unable to create your account.')
     } finally {

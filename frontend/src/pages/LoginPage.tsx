@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../lib/api-client'
 import { AuthLayout } from '../components/AuthLayout'
@@ -7,6 +7,7 @@ import { PrimaryButton } from '../components/PrimaryButton'
 
 export function LoginPage() {
   const { login } = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
@@ -27,6 +28,7 @@ export function LoginPage() {
     setIsSubmitting(true)
     try {
       await login({ email: email.trim(), password })
+      navigate('/', { replace: true })
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : 'Unable to sign in.')
     } finally {
