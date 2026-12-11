@@ -17,7 +17,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv run -f .env -- prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
-    "db:seed": "dotenv run -f .env -- tsx prisma/seed.ts"
+    "seed": "npm run prisma:migrate && dotenv run -f .env -- tsx prisma/seed.ts",
+    "setup": "npm run prisma:generate && npm run seed",
+    "db:seed": "npm run seed"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

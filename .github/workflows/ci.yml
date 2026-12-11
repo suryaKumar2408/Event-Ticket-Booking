@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: event_ticket_booking
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d event_ticket_booking"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      JWT_SECRET: ci-only-signing-secret-not-for-production
+      CORS_ORIGIN: http://127.0.0.1:4173
+      ADMIN_NAME: CI Demo Administrator
+      ADMIN_EMAIL: ci-admin@example.test
+      ADMIN_PASSWORD: ci-only-admin-password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Create isolated test database and environment
+        working-directory: backend
+        shell: bash
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -c 'CREATE DATABASE event_ticket_booking_test;'
+          printf 'DATABASE_URL=%s\nJWT_SECRET=%s\n' \
+            'postgresql://postgres:postgres@localhost:5432/event_ticket_booking_test?schema=public' \
+            "$JWT_SECRET" > .env.test
+          printf 'DATABASE_URL=%s\nJWT_SECRET=%s\nCORS_ORIGIN=%s\nADMIN_NAME=%s\nADMIN_EMAIL=%s\nADMIN_PASSWORD=%s\n' \
+            'postgresql://postgres:postgres@localhost:5432/event_ticket_booking?schema=public' \
+            "$JWT_SECRET" "$CORS_ORIGIN" "$ADMIN_NAME" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" > .env
+
+      - name: Generate Prisma client and apply migrations
+        working-directory: backend
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Backend lint
+        working-directory: backend
+        run: npm run lint
+
+      - name: Backend typecheck
+        working-directory: backend
+        run: npm run typecheck
+
+      - name: Backend tests
+        working-directory: backend
+        run: npm test
+
+      - name: Seed E2E application database
+        working-directory: backend
+        run: npm run seed
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Frontend production build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Install Chromium for Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Full-stack browser test
+        working-directory: frontend
+        run: npm run test:e2e

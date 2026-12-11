@@ -32,3 +32,5 @@ Thumbs.db
 .nyc_output/
 .eslintcache
 .turbo/
+frontend/playwright-report/
+frontend/test-results/
