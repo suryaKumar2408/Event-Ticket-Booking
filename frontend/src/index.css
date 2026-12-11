@@ -3,10 +3,14 @@
 :root {
   --canvas: #1b262c;
   --ticket-surface: #0f4c75;
-  --accent: #3282b8;
+  --accent: #e76f51;
+  --amber: #f4a261;
+  --amber-hover: #ffb703;
+  --coral: #e76f51;
+  --navy-ink: #0b192c;
   --ice: #bbe1fa;
   --metadata: #8fbad9;
-  --confirmed: #2ec4b6;
+  --confirmed: #e76f51;
   --danger: #e63946;
   --surface: var(--canvas);
   --ink: var(--ice);
@@ -15,8 +19,7 @@
   --moss: var(--accent);
   --sage: var(--metadata);
   --error: var(--danger);
-  --terracotta: var(--accent);
-  --amber: var(--accent);
+  --terracotta: var(--coral);
   --display-font: 'Newsreader', Georgia, serif;
   --body-font: 'DM Sans', 'Segoe UI', sans-serif;
   --sunset-depth: 0%;
@@ -58,7 +61,7 @@ body::before {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #3282b8, #bbe1fa);
+  background: linear-gradient(90deg, var(--coral), var(--amber));
   content: '';
   pointer-events: none;
   transform: scaleX(var(--scroll-progress));
@@ -72,7 +75,7 @@ body::before {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--navy-ink);
 }
 
 .tabular-data,

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { type PointerEvent } from 'react'
-import { SiteNavigation } from '../components/SiteNavigation'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
 import { useAuth } from '../auth/AuthContext'
@@ -237,7 +236,6 @@ function AdminWorkspace() {
   return (
     <main className="admin-page">
       <div className="ticket-office">
-        <SiteNavigation />
         <section className="page-heading admin-page-heading">
           <p className="eyebrow">TICKET OFFICE / EVENT MANAGEMENT</p>
           <div className="admin-heading-row">
@@ -348,7 +346,6 @@ export function AdminPage() {
     return (
       <main className="admin-page">
         <div className="ticket-office">
-          <SiteNavigation />
           <p className="state-panel access-denied">You do not have access to event administration.</p>
         </div>
       </main>

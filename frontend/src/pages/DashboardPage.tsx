@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { PrimaryButton } from '../components/PrimaryButton'
-import { SiteNavigation } from '../components/SiteNavigation'
 import { ApiError, apiClient } from '../lib/api-client'
 import { useOptionalToast } from '../toast/ToastContext'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
@@ -315,7 +314,6 @@ function DashboardContent({
   return (
     <main className="event-dashboard">
       <div className="ticket-office">
-        <SiteNavigation />
         <section className="dashboard-heading">
           <p className="eyebrow">THE EVENT EDITION / 01</p>
           <h1>Find your next night out.</h1>

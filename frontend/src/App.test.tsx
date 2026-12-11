@@ -20,7 +20,7 @@ describe('account navigation', () => {
     expect(within(navigation).getByRole('link', { name: 'Events' })).toBeInTheDocument()
     expect(within(navigation).getByRole('link', { name: 'My Bookings' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Your account' })).toBeInTheDocument()
-    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Profile summary' })).getByText('Ada Lovelace')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'View my bookings' })).toHaveAttribute('href', '/bookings')
   })

@@ -1,28 +1,58 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useOptionalAuth } from '../auth/AuthContext'
 
 export function SiteNavigation() {
   const auth = useOptionalAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const isAdmin = auth?.user?.role === 'ADMIN'
 
   return (
-    <header className="masthead site-masthead">
-      <Link className="wordmark" to="/">EVENT TICKET BOOKING</Link>
-      <nav className="dashboard-nav" aria-label="Main navigation">
-        <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">Events</Link>
-        {auth?.user && (
-          <Link aria-current={location.pathname === '/bookings' ? 'page' : undefined} to="/bookings">
-            My bookings
-          </Link>
-        )}
-        {auth?.user && <Link to="/account">Your account</Link>}
-        {isAdmin && (
-          <Link aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined} to="/admin/events">
-            Admin events
-          </Link>
-        )}
-      </nav>
+    <header className="site-masthead">
+      <div className="site-masthead-inner">
+        <Link className="wordmark" to="/" aria-label="Event Ticket Booking home">
+          <span className="brand-stub" aria-hidden="true">ETB</span>
+          <span>EVENT TICKET BOOKING</span>
+        </Link>
+        <nav className="dashboard-nav" aria-label="Main navigation">
+          <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">Events</Link>
+          {auth?.user && (
+            <Link aria-current={location.pathname === '/bookings' ? 'page' : undefined} to="/bookings">
+              My Bookings
+            </Link>
+          )}
+          {isAdmin && (
+            <Link aria-label="Admin events" aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined} to="/admin/events">
+              Admin
+            </Link>
+          )}
+        </nav>
+        <div className="nav-account">
+          {auth?.user ? (
+            <>
+              <Link className="user-badge" to="/account" aria-label={`Your account, ${auth.user.name}`}>
+                <span className="user-badge-name">{auth.user.name}</span>
+                <span className="user-badge-role">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
+              </Link>
+              <button
+                className="sign-out-button"
+                type="button"
+                onClick={() => {
+                  auth.logout()
+                  navigate('/login', { replace: true })
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="nav-auth-link" to="/login">Sign in</Link>
+              <Link className="nav-create-link" to="/register">Create account</Link>
+            </>
+          )}
+        </div>
+      </div>
     </header>
   )
 }

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AuthProvider } from '../auth/AuthContext'
+import { SiteNavigation } from '../components/SiteNavigation'
 import { DashboardPage } from './DashboardPage'
 import { AdminPage } from './AdminPage'
 import { server } from '../test/server'
@@ -174,7 +175,7 @@ describe('admin role visibility', () => {
     setRole('USER')
     const userView = render(
       <MemoryRouter>
-        <AuthProvider><DashboardPage /></AuthProvider>
+        <AuthProvider><><SiteNavigation /><DashboardPage /></></AuthProvider>
       </MemoryRouter>,
     )
     await screen.findByText('No upcoming events match your filters.')
@@ -184,7 +185,7 @@ describe('admin role visibility', () => {
     setRole('ADMIN')
     render(
       <MemoryRouter>
-        <AuthProvider><DashboardPage /></AuthProvider>
+        <AuthProvider><><SiteNavigation /><DashboardPage /></></AuthProvider>
       </MemoryRouter>,
     )
     expect(await screen.findByRole('link', { name: 'Admin events' })).toBeInTheDocument()

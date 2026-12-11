@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { SiteNavigation } from './SiteNavigation'
 import { FeaturedStagePass } from './FeaturedStagePass'
 
 export function AuthLayout({
@@ -13,7 +12,6 @@ export function AuthLayout({
 }) {
   return (
     <main className="ticket-office">
-      <SiteNavigation />
       <section className="auth-spread">
         <div className="auth-editorial">
           <p className="eyebrow">{eyebrow}</p>

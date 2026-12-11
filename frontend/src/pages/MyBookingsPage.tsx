@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { SiteNavigation } from '../components/SiteNavigation'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
 import { ApiError, apiClient } from '../lib/api-client'
@@ -118,7 +117,6 @@ export function MyBookingsPage() {
   return (
     <main className="account-page">
       <div className="ticket-office">
-        <SiteNavigation />
         <section className="page-heading">
           <p className="eyebrow">YOUR ACCOUNT / BOOKING HISTORY</p>
           <h1>My bookings</h1>
