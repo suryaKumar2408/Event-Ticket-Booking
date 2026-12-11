@@ -11,11 +11,29 @@ An event ticket booking application.
 
 ## Prerequisites
 
-_To be documented._
+- Node.js 24 and npm.
+- PostgreSQL 18.
 
 ## Setup
 
-_To be documented._
+Create separate development and test databases in PostgreSQL:
+
+```sql
+CREATE ROLE event_ticket_booking_app LOGIN PASSWORD 'use-a-local-password';
+CREATE DATABASE event_ticket_booking OWNER event_ticket_booking_app;
+CREATE DATABASE event_ticket_booking_test OWNER event_ticket_booking_app;
+```
+
+Configure `backend/.env` with `DATABASE_URL` pointing to `event_ticket_booking`, and `backend/.env.test` with `DATABASE_URL` pointing to `event_ticket_booking_test`. Keep credentials local; both files are ignored by Git.
+
+Install backend dependencies and apply the checked-in migration:
+
+```powershell
+cd backend
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+```
 
 ## Development
 
@@ -23,7 +41,7 @@ _To be documented._
 
 ## Testing
 
-_To be documented._
+From `backend/`, run `npm test`. The script deploys migrations using `.env.test`, runs test files serially, verifies it is connected to `event_ticket_booking_test`, and clears public table rows before each test.
 
 ## Configuration
 
