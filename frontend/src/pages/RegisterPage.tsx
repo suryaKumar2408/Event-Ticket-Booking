@@ -48,19 +48,19 @@ export function RegisterPage() {
           <h2>Create your account</h2>
         </div>
         {serverError && <p className="form-alert" role="alert">{serverError}</p>}
-        <label className="field">
+        <label className="field" htmlFor="register-name">
           <span>Full name</span>
-          <input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} />
+          <input id="register-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} />
           {errors.name && <span className="field-error">{errors.name}</span>}
         </label>
-        <label className="field">
+        <label className="field" htmlFor="register-email">
           <span>Email</span>
-          <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(errors.email)} />
+          <input id="register-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(errors.email)} />
           {errors.email && <span className="field-error">{errors.email}</span>}
         </label>
-        <label className="field">
+        <label className="field" htmlFor="register-password">
           <span>Password</span>
-          <input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(errors.password)} />
+          <input id="register-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(errors.password)} />
           {errors.password && <span className="field-error">{errors.password}</span>}
         </label>
         <PrimaryButton type="submit" disabled={isSubmitting}>

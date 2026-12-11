@@ -44,14 +44,14 @@ export function LoginPage() {
           <h2>Sign in</h2>
         </div>
         {serverError && <p className="form-alert" role="alert">{serverError}</p>}
-        <label className="field">
+        <label className="field" htmlFor="login-email">
           <span>Email</span>
-          <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(errors.email)} />
+          <input id="login-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(errors.email)} />
           {errors.email && <span className="field-error">{errors.email}</span>}
         </label>
-        <label className="field">
+        <label className="field" htmlFor="login-password">
           <span>Password</span>
-          <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(errors.password)} />
+          <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(errors.password)} />
           {errors.password && <span className="field-error">{errors.password}</span>}
         </label>
         <PrimaryButton type="submit" disabled={isSubmitting}>

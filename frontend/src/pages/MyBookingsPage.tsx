@@ -4,6 +4,7 @@ import { SiteNavigation } from '../components/SiteNavigation'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
 import { ApiError, apiClient } from '../lib/api-client'
+import { useOptionalToast } from '../toast/ToastContext'
 
 type Booking = {
   id: string
@@ -46,6 +47,7 @@ function trackSpotlight(event: PointerEvent<HTMLElement>) {
 
 export function MyBookingsPage() {
   useSunsetScroll()
+  const toast = useOptionalToast()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -75,6 +77,15 @@ export function MyBookingsPage() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    if (!confirmation) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && cancellingId === null) setConfirmation(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [confirmation, cancellingId])
+
   async function confirmCancellation() {
     if (!confirmation || requestLock.current) return
     const booking = confirmation
@@ -83,6 +94,7 @@ export function MyBookingsPage() {
     setCancelError('')
     try {
       await apiClient.post(`/bookings/${booking.id}/cancel`, {})
+      toast?.notify('Booking cancelled')
       setFracturingIds((current) => new Set(current).add(booking.id))
       const refreshed = await apiClient.get<Booking[]>('/bookings/me')
       setBookings(refreshed)

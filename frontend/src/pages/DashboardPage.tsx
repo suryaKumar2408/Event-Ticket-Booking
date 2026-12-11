@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { SiteNavigation } from '../components/SiteNavigation'
 import { ApiError, apiClient } from '../lib/api-client'
+import { useOptionalToast } from '../toast/ToastContext'
+import { useSunsetScroll } from '../hooks/useSunsetScroll'
 
 type EventCategory = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
@@ -176,7 +178,8 @@ function TicketCard({
             >
               <span aria-hidden="true">−</span>
             </PrimaryButton>
-            <input aria-label="Ticket quantity" inputMode="numeric" readOnly type="text" value={quantity} />
+            <label className="visually-hidden" htmlFor={`ticket-quantity-${event.id}`}>Ticket quantity</label>
+            <input id={`ticket-quantity-${event.id}`} inputMode="numeric" readOnly type="text" value={quantity} />
             <PrimaryButton
               className="quantity-stepper"
               type="button"
@@ -214,6 +217,8 @@ function DashboardContent({
   initialFilters: EventFilters
   setSearchParams: ReturnType<typeof useSearchParams>[1]
 }) {
+  useSunsetScroll()
+  const toast = useOptionalToast()
   const [filters, setFilters] = useState(initialFilters)
   const [events, setEvents] = useState<TicketEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -249,21 +254,6 @@ function DashboardContent({
       active = false
     }
   }, [locationQuery])
-
-  useEffect(() => {
-    const updateSunsetDepth = () => {
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
-      const depth = scrollableHeight > 0 ? Math.min(window.scrollY / scrollableHeight, 1) : 0
-      document.documentElement.style.setProperty('--sunset-depth', `${(depth * 8).toFixed(2)}%`)
-    }
-
-    updateSunsetDepth()
-    window.addEventListener('scroll', updateSunsetDepth, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', updateSunsetDepth)
-      document.documentElement.style.removeProperty('--sunset-depth')
-    }
-  }, [])
 
   function updateFilter(field: keyof EventFilters, value: string) {
     setFilters((current) => ({ ...current, [field]: value }))
@@ -304,6 +294,7 @@ function DashboardContent({
     setBookingIds((current) => new Set(current).add(event.id))
     try {
       await apiClient.post(`/events/${event.id}/book`, { tickets })
+      toast?.notify('Booking confirmed')
       const apiQuery = apiQueryFromParams(new URLSearchParams(locationQuery))
       const path = `/events/search${apiQuery ? `?${apiQuery}` : ''}`
       const refreshedEvents = await apiClient.get<TicketEvent[]>(path)
@@ -332,38 +323,38 @@ function DashboardContent({
         </section>
         <form className="event-filters" onSubmit={applyFilters}>
           <div className="filter-fields">
-            <label className={`filter-field filter-wide ${filters.name ? 'filter-active' : ''}`}>
+            <label htmlFor="search-name" className={`filter-field filter-wide ${filters.name ? 'filter-active' : ''}`}>
               <span>Name</span>
-              <input value={filters.name} onChange={(event) => updateFilter('name', event.target.value)} />
+              <input id="search-name" value={filters.name} onChange={(event) => updateFilter('name', event.target.value)} />
             </label>
-            <label className={`filter-field filter-wide ${filters.venue ? 'filter-active' : ''}`}>
+            <label htmlFor="search-venue" className={`filter-field filter-wide ${filters.venue ? 'filter-active' : ''}`}>
               <span>Venue</span>
-              <input value={filters.venue} onChange={(event) => updateFilter('venue', event.target.value)} />
+              <input id="search-venue" value={filters.venue} onChange={(event) => updateFilter('venue', event.target.value)} />
             </label>
-            <label className={`filter-field ${filters.category ? 'filter-active' : ''}`}>
+            <label htmlFor="search-category" className={`filter-field ${filters.category ? 'filter-active' : ''}`}>
               <span>Category</span>
-              <select value={filters.category} onChange={(event) => updateFilter('category', event.target.value)}>
+              <select id="search-category" value={filters.category} onChange={(event) => updateFilter('category', event.target.value)}>
                 <option value="">All categories</option>
                 {Object.entries(categoryLabels).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
               </select>
             </label>
-            <label className={`filter-field ${filters.dateFrom ? 'filter-active' : ''}`}>
+            <label htmlFor="search-date-from" className={`filter-field ${filters.dateFrom ? 'filter-active' : ''}`}>
               <span>From date</span>
-              <input type="date" value={filters.dateFrom} onChange={(event) => updateFilter('dateFrom', event.target.value)} />
+              <input id="search-date-from" type="date" value={filters.dateFrom} onChange={(event) => updateFilter('dateFrom', event.target.value)} />
             </label>
-            <label className={`filter-field ${filters.dateTo ? 'filter-active' : ''}`}>
+            <label htmlFor="search-date-to" className={`filter-field ${filters.dateTo ? 'filter-active' : ''}`}>
               <span>To date</span>
-              <input type="date" value={filters.dateTo} onChange={(event) => updateFilter('dateTo', event.target.value)} />
+              <input id="search-date-to" type="date" value={filters.dateTo} onChange={(event) => updateFilter('dateTo', event.target.value)} />
             </label>
-            <label className={`filter-field ${filters.minPrice ? 'filter-active' : ''}`}>
+            <label htmlFor="search-min-price" className={`filter-field ${filters.minPrice ? 'filter-active' : ''}`}>
               <span>Minimum price</span>
-              <input min="0" step="0.01" type="number" value={filters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} />
+              <input id="search-min-price" min="0" step="0.01" type="number" value={filters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} />
             </label>
-            <label className={`filter-field ${filters.maxPrice ? 'filter-active' : ''}`}>
+            <label htmlFor="search-max-price" className={`filter-field ${filters.maxPrice ? 'filter-active' : ''}`}>
               <span>Maximum price</span>
-              <input min="0" step="0.01" type="number" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
+              <input id="search-max-price" min="0" step="0.01" type="number" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
             </label>
           </div>
           <PrimaryButton className="apply-filters" type="submit">Apply filters</PrimaryButton>

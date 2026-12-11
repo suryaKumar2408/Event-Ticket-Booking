@@ -231,7 +231,7 @@ h1 {
 
 .event-dashboard {
   min-height: 100vh;
-  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
+  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), var(--ticket-surface) var(--sunset-depth));
   transition: background-color 240ms linear;
 }
 
@@ -372,7 +372,7 @@ h1 {
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: rgb(155 166 133 / 20%);
+  background: rgb(187 225 250 / 20%);
   filter: blur(38px);
   content: '';
   opacity: 0;
@@ -664,7 +664,7 @@ h1 {
 .account-page,
 .admin-page {
   min-height: 100vh;
-  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
+  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), var(--ticket-surface) var(--sunset-depth));
   transition: background-color 240ms linear;
 }
 
@@ -709,7 +709,7 @@ h1 {
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: rgb(155 166 133 / 20%);
+  background: rgb(187 225 250 / 20%);
   content: '';
   opacity: 0;
   pointer-events: none;

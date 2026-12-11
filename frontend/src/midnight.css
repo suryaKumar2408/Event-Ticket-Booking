@@ -1,0 +1,834 @@
+:root {
+  color-scheme: dark;
+  --surface: #1b262c;
+  --ink: #bbe1fa;
+  --muted-ink: #8fbad9;
+  --hairline: #8fbad9;
+  --moss: #3282b8;
+  --sage: #8fbad9;
+  --error: #e63946;
+  --terracotta: #3282b8;
+  --amber: #3282b8;
+  --canvas: #1b262c;
+  --ticket-surface: #0f4c75;
+  --accent: #3282b8;
+  --ice: #bbe1fa;
+  --metadata: #8fbad9;
+  --confirmed: #2ec4b6;
+  --danger: #e63946;
+}
+
+html,
+body,
+#root,
+.event-dashboard,
+.account-page,
+.admin-page {
+  min-height: 100%;
+  background: color-mix(in srgb, var(--canvas) calc(100% - var(--sunset-depth)), var(--ticket-surface) var(--sunset-depth));
+  color: var(--ice);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+body {
+  min-width: 0;
+  overflow-x: clip;
+  color: var(--ice);
+}
+
+button,
+input,
+select,
+textarea {
+  color: var(--ice);
+}
+
+h1,
+h2,
+h3,
+.wordmark {
+  color: var(--ice);
+}
+
+.ticket-office {
+  width: min(100% - 48px, 1120px);
+}
+
+.masthead.site-masthead {
+  position: sticky;
+  z-index: 15;
+  top: 2px;
+  min-height: 58px;
+  border: 1px solid rgb(143 186 217 / 38%);
+  border-top: 0;
+  background: var(--ticket-surface);
+  padding-inline: 16px;
+}
+
+.site-masthead .wordmark,
+.site-masthead .dashboard-nav a {
+  color: var(--ice);
+}
+
+.site-masthead .dashboard-nav a[aria-current='page'] {
+  color: #fff;
+  text-decoration-color: var(--accent);
+}
+
+.auth-spread {
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 420px);
+  gap: clamp(24px, 5vw, 72px);
+  padding-top: clamp(36px, 7vh, 68px);
+}
+
+.auth-editorial {
+  max-width: 620px;
+}
+
+.auth-editorial h1,
+.dashboard-heading h1,
+.page-heading h1 {
+  color: var(--ice);
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.08;
+}
+
+.eyebrow,
+.auth-editorial .eyebrow {
+  color: var(--metadata);
+}
+
+.editorial-note,
+.dashboard-intro,
+.page-deck {
+  color: var(--metadata);
+}
+
+.edition-line {
+  border-color: var(--hairline);
+  color: var(--metadata);
+}
+
+.auth-panel {
+  width: auto;
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  background: var(--ticket-surface);
+  color: var(--ice);
+}
+
+.form-heading h2,
+.feed-heading h2,
+.empty-panel h2,
+.confirmation-dialog h2,
+.admin-form-dialog h2 {
+  color: var(--ice);
+}
+
+.field,
+.filter-field {
+  color: var(--ice);
+}
+
+.field input,
+.filter-field input,
+.filter-field select,
+.admin-event-form .filter-field input,
+.admin-event-form .filter-field select,
+.seat-add-form .filter-field input {
+  min-height: 44px;
+  border: 1px solid var(--metadata);
+  border-radius: 2px;
+  background: var(--canvas);
+  color: var(--ice);
+  accent-color: var(--accent);
+}
+
+input::placeholder {
+  color: var(--metadata);
+  opacity: 0.9;
+}
+
+.field input:focus-visible,
+.filter-field input:focus-visible,
+.filter-field select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error,
+.form-alert,
+.dashboard-alert,
+.state-banner.error-banner,
+.dialog-error {
+  border-color: var(--danger);
+  background: rgb(230 57 70 / 14%);
+  color: #ffb6bc;
+}
+
+.primary-button {
+  min-height: 44px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  border-color: #54758d;
+  background: #54758d;
+  color: #d3e6f4;
+  opacity: 1;
+}
+
+.primary-button.destructive-button {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.primary-button.destructive-button:hover:not(:disabled) {
+  border-color: #ff5360;
+  background: #ff5360;
+}
+
+.pond-ripple {
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ice);
+  opacity: 0.88;
+  animation: pond-ripple 620ms cubic-bezier(0.18, 0.64, 0.35, 1) forwards;
+}
+
+@keyframes pond-ripple {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(9);
+  }
+}
+
+.event-ticket,
+.history-ticket,
+.featured-stage-pass,
+.admin-event-row {
+  --mx: var(--flashlight-x, 50%);
+  --my: var(--flashlight-y, 50%);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--metadata);
+  border-radius: 3px;
+  background-color: var(--ticket-surface);
+  background-image:
+    radial-gradient(circle at 0 50%, var(--canvas) 0 9px, transparent 9.5px),
+    radial-gradient(circle at 100% 50%, var(--canvas) 0 9px, transparent 9.5px);
+  color: var(--ice);
+}
+
+.event-ticket::before,
+.history-ticket::before,
+.featured-stage-pass::before,
+.admin-event-row::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(187 225 250 / 22%), transparent 70%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.event-ticket:hover::before,
+.history-ticket:hover::before,
+.featured-stage-pass:hover::before,
+.admin-event-row:hover::before {
+  opacity: 1;
+}
+
+.featured-stage-pass::before {
+  opacity: 0.22;
+  animation: featured-ambient-sweep 6s ease-in-out infinite alternate;
+}
+
+.featured-stage-pass:hover::before {
+  opacity: 0.9;
+}
+
+@keyframes featured-ambient-sweep {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(12%); }
+}
+
+.ticket-rule,
+.ticket-content,
+.ticket-perforation,
+.history-ticket-content,
+.featured-pass-heading,
+.featured-pass-content,
+.featured-pass-stub,
+.admin-event-copy,
+.admin-event-numbers,
+.admin-event-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.ticket-rule,
+.ticket-perforation,
+.featured-pass-heading {
+  position: relative;
+  border-color: var(--metadata);
+  border-bottom: 1px dashed var(--metadata);
+  color: var(--metadata);
+}
+
+.ticket-rule::after,
+.ticket-perforation::after,
+.featured-pass-heading::after {
+  position: absolute;
+  right: 14px;
+  bottom: -7px;
+  width: 54px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--ice) 0 1px, transparent 1px 3px, var(--ice) 3px 5px, transparent 5px 7px);
+  content: '';
+  opacity: 0.82;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.ticket-rule span,
+.ticket-perforation span,
+.featured-stage-pass,
+.featured-serial {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ticket-content,
+.history-ticket-content {
+  color: var(--ice);
+}
+
+.event-heading h2,
+.history-title-row h2,
+.admin-event-copy h2 {
+  color: var(--ice);
+}
+
+.event-category {
+  border: 1px solid rgb(46 196 182 / 55%);
+  background: rgb(46 196 182 / 14%);
+  color: var(--confirmed);
+}
+
+.available-seats,
+.admin-seat-count {
+  color: var(--confirmed);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.event-details dt,
+.event-details dd,
+.history-metadata dt,
+.history-metadata dd,
+.admin-event-meta,
+.feed-count {
+  color: var(--metadata);
+}
+
+.event-details dd,
+.history-metadata dd,
+.ticket-total strong,
+.admin-event-numbers,
+.admin-event-meta time,
+.tabular-data {
+  color: var(--ice);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.booking-controls,
+.history-actions,
+.admin-event-actions,
+.seat-add-form {
+  border-color: var(--metadata);
+  border-style: dashed;
+}
+
+.booking-controls {
+  border-top: 1px dashed var(--metadata);
+}
+
+.quantity-control {
+  border-color: var(--metadata);
+  background: var(--canvas);
+}
+
+.quantity-stepper {
+  min-height: 44px;
+  width: 40px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.quantity-control {
+  grid-template-columns: 40px 38px 40px;
+}
+
+.quantity-control input {
+  width: 38px;
+  min-height: 44px;
+  color: var(--ice);
+}
+
+.book-button:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.book-button:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  filter: brightness(1.14);
+}
+
+.history-ticket {
+  background-color: var(--ticket-surface);
+}
+
+.booking-status {
+  border-color: var(--metadata);
+  color: var(--ice);
+}
+
+.status-confirmed {
+  border-color: var(--confirmed);
+  background: rgb(46 196 182 / 16%);
+  color: var(--confirmed);
+}
+
+.status-cancelled,
+.past-note,
+.ticket-past .history-ticket-content {
+  border-color: var(--metadata);
+  color: var(--metadata);
+}
+
+.ticket-past {
+  opacity: 0.78;
+}
+
+.history-total {
+  color: var(--ice) !important;
+}
+
+.admin-event-row {
+  border-left: 1px solid var(--metadata);
+  background-color: var(--ticket-surface);
+}
+
+.admin-event-actions {
+  border-left: 1px dashed var(--metadata);
+  padding-left: 14px;
+}
+
+.text-action {
+  min-height: 40px;
+  color: var(--ice);
+}
+
+.text-action:hover:not(:disabled) {
+  color: #fff;
+}
+
+.danger-text,
+.destructive-dialog .eyebrow {
+  color: var(--danger);
+}
+
+.state-panel,
+.feed-state,
+.empty-panel,
+.access-denied {
+  border-color: var(--metadata);
+  background: var(--ticket-surface);
+  color: var(--metadata);
+}
+
+.empty-panel h2,
+.empty-panel a {
+  color: var(--ice);
+}
+
+.dialog-backdrop {
+  background: rgb(8 20 28 / 76%);
+  backdrop-filter: blur(2px);
+}
+
+.confirmation-dialog,
+.admin-form-dialog {
+  border: 1px solid var(--metadata);
+  border-radius: 3px;
+  background-color: var(--ticket-surface);
+  background-image:
+    radial-gradient(circle at 0 50%, var(--canvas) 0 9px, transparent 9.5px),
+    radial-gradient(circle at 100% 50%, var(--canvas) 0 9px, transparent 9.5px);
+  color: var(--ice);
+}
+
+.confirmation-dialog > p:not(.eyebrow),
+.admin-form-dialog > p:not(.eyebrow) {
+  color: var(--metadata);
+}
+
+.secondary-action {
+  min-height: 44px;
+  border-color: var(--metadata);
+  background: transparent;
+  color: var(--ice);
+}
+
+.secondary-action:hover {
+  background: rgb(50 130 184 / 24%);
+}
+
+.state-banner.error-banner,
+.dialog-error,
+.dashboard-alert,
+.form-alert {
+  border-left: 3px solid var(--danger);
+  background: rgb(230 57 70 / 15%);
+  color: #ffd2d5;
+}
+
+.toast-stack {
+  position: fixed;
+  z-index: 120;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: min(360px, calc(100vw - 28px));
+  gap: 9px;
+  pointer-events: none;
+}
+
+.toast-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--metadata);
+  border-radius: 2px;
+  background-color: var(--ticket-surface);
+  background-image:
+    radial-gradient(circle at 0 50%, var(--canvas) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 100% 50%, var(--canvas) 0 7px, transparent 7.5px);
+  color: var(--ice);
+  animation: toast-ticket-in 220ms ease-out both;
+  pointer-events: auto;
+}
+
+.toast-ticket p {
+  margin: 0;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toast-perforation {
+  align-self: stretch;
+  border-right: 1px dashed var(--metadata);
+}
+
+.toast-dismiss {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  border-left: 1px dashed var(--metadata);
+  background: transparent;
+  color: var(--ice);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.toast-dismiss:hover {
+  background: rgb(50 130 184 / 25%);
+}
+
+@keyframes toast-ticket-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.featured-stage-pass {
+  --mx: 50%;
+  --my: 50%;
+  width: min(100%, 520px);
+  margin: 26px 0 24px;
+  border-color: var(--metadata);
+  background-color: var(--ticket-surface);
+  background-image:
+    radial-gradient(circle at 0 50%, var(--canvas) 0 11px, transparent 11.5px),
+    radial-gradient(circle at 100% 50%, var(--canvas) 0 11px, transparent 11.5px);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 160ms ease;
+  transform-style: preserve-3d;
+}
+
+.featured-pass-heading {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 17px;
+  color: var(--metadata);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.featured-pass-content {
+  padding: 18px 20px 20px;
+}
+
+.featured-pass-eyebrow {
+  margin: 0 0 6px;
+  color: var(--confirmed);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.featured-pass-content h2 {
+  margin: 0;
+  color: var(--ice);
+  font-family: var(--display-font);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 400;
+}
+
+.featured-pass-content > p:last-child {
+  margin: 5px 0 0;
+  color: var(--metadata);
+  font-size: 11px;
+}
+
+.featured-pass-stub {
+  display: grid;
+  grid-template-columns: minmax(82px, auto) 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-top: 1px dashed var(--metadata);
+  padding: 12px 18px;
+}
+
+.featured-pass-stub > div {
+  display: grid;
+  gap: 2px;
+}
+
+.featured-pass-stub > div span {
+  color: var(--metadata);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.featured-pass-stub strong {
+  color: var(--ice);
+  font-size: 16px;
+}
+
+.featured-barcode {
+  width: 48px;
+  height: 25px;
+  background: repeating-linear-gradient(90deg, var(--ice) 0 1px, transparent 1px 3px, var(--ice) 3px 5px, transparent 5px 7px);
+  transform: rotate(-90deg);
+}
+
+.featured-serial {
+  justify-self: end;
+  color: var(--metadata);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  transform: rotate(-90deg);
+}
+
+.ticket-fracture {
+  animation: ticket-split-drift 480ms ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes ticket-split-drift {
+  35% { clip-path: polygon(0 0, 100% 0, 100% 46%, 96% 50%, 100% 54%, 100% 100%, 0 100%, 4% 54%, 0 50%, 4% 46%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 43%, 94% 48%, 100% 53%, 100% 100%, 0 100%, 6% 55%, 0 50%, 5% 45%); opacity: 0; transform: translateY(14px) rotate(-0.4deg); }
+}
+
+.event-ticket,
+.history-ticket,
+.admin-event-row {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.16, 0.7, 0.25, 1);
+  animation-delay: calc(min(var(--card-order), 8) * 70ms);
+}
+
+@media (max-width: 760px) {
+  .ticket-office {
+    width: min(100% - 32px, 1120px);
+  }
+
+  .event-ticket,
+  .history-ticket,
+  .admin-event-row,
+  .featured-stage-pass {
+    max-width: 100%;
+  }
+
+  .admin-event-actions {
+    border-left: 0;
+    border-top: 1px dashed var(--metadata);
+    padding: 8px 0 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 30px;
+  }
+
+  .ticket-office {
+    width: min(100% - 24px, 1120px);
+  }
+
+  .site-masthead {
+    padding: 10px 8px;
+  }
+
+  .dashboard-nav {
+    gap: 8px 14px;
+  }
+
+  .dashboard-nav a,
+  .text-action,
+  .secondary-action,
+  .admin-event-actions button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .event-ticket,
+  .history-ticket,
+  .admin-event-row,
+  .featured-stage-pass {
+    background-image:
+      radial-gradient(circle at 0 50%, var(--canvas) 0 7px, transparent 7.5px),
+      radial-gradient(circle at 100% 50%, var(--canvas) 0 7px, transparent 7.5px);
+  }
+
+  .booking-controls {
+    grid-template-columns: auto minmax(62px, 1fr) minmax(100px, auto);
+    gap: 6px;
+  }
+
+  .book-button {
+    min-width: 100px;
+    padding-inline: 8px;
+    white-space: normal;
+  }
+
+  .quantity-control {
+    grid-template-columns: 40px 34px 40px;
+  }
+
+  .quantity-control input {
+    width: 34px;
+  }
+
+  .history-metadata {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-metadata dd {
+    overflow-wrap: anywhere;
+  }
+
+  .toast-stack {
+    top: 8px;
+    right: 8px;
+    width: calc(100vw - 16px);
+  }
+}
+
+@media (max-width: 380px) {
+  .ticket-office {
+    width: calc(100% - 20px);
+  }
+
+  .auth-spread {
+    gap: 20px;
+  }
+
+  .auth-panel {
+    padding: 20px 15px;
+  }
+
+  .booking-controls {
+    grid-template-columns: auto minmax(48px, 1fr);
+  }
+
+  .book-button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-ticket::before,
+  .history-ticket::before,
+  .featured-stage-pass::before {
+    transition: none;
+  }
+
+  .featured-stage-pass {
+    transform: none;
+    transition: none;
+  }
+
+  .featured-stage-pass::before {
+    animation: none;
+    opacity: 0.15;
+  }
+
+  .toast-ticket {
+    animation: none;
+  }
+}

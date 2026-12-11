@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, PointerEvent } from 'react'
 type PrimaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 
 function addRipple(event: PointerEvent<HTMLButtonElement>) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const button = event.currentTarget
   const bounds = button.getBoundingClientRect()
   const ripple = document.createElement('span')

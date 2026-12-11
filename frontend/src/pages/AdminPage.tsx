@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { type PointerEvent } from 'react'
 import { SiteNavigation } from '../components/SiteNavigation'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError, apiClient } from '../lib/api-client'
+import { useOptionalToast } from '../toast/ToastContext'
 
 type EventCategory = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
@@ -80,8 +82,15 @@ function payloadForEvent(values: EventFormValues) {
   }
 }
 
+function trackEventPointer(event: PointerEvent<HTMLElement>) {
+  const bounds = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--mx', `${event.clientX - bounds.left}px`)
+  event.currentTarget.style.setProperty('--my', `${event.clientY - bounds.top}px`)
+}
+
 function AdminWorkspace() {
   useSunsetScroll()
+  const toast = useOptionalToast()
   const [events, setEvents] = useState<ManagedEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -97,6 +106,19 @@ function AdminWorkspace() {
   const [seatsToAdd, setSeatsToAdd] = useState('')
   const [addingSeats, setAddingSeats] = useState(false)
   const inFlight = useRef(false)
+
+  useEffect(() => {
+    if (!isCreating && !editingEvent && !deleteTarget && !seatsTarget) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || inFlight.current) return
+      setIsCreating(false)
+      setEditingEvent(null)
+      setDeleteTarget(null)
+      setSeatsTarget(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [isCreating, editingEvent, deleteTarget, seatsTarget])
 
   useEffect(() => {
     let active = true
@@ -146,9 +168,11 @@ function AdminWorkspace() {
       if (editingEvent) {
         const updated = await apiClient.put<ManagedEvent>(`/events/${editingEvent.id}`, payload)
         setEvents((current) => current.map((item) => item.id === editingEvent.id ? updated : item))
+        toast?.notify('Event updated')
       } else {
         const created = await apiClient.post<ManagedEvent>('/events', payload)
         setEvents((current) => [created, ...current])
+        toast?.notify('Event created')
       }
       setEditingEvent(null)
       setIsCreating(false)
@@ -168,6 +192,7 @@ function AdminWorkspace() {
     setActionError('')
     try {
       await apiClient.delete(`/events/${target.id}`)
+      toast?.notify('Event deleted')
       setFracturingIds((current) => new Set(current).add(target.id))
       setDeleteTarget(null)
       window.setTimeout(() => {
@@ -198,6 +223,7 @@ function AdminWorkspace() {
     try {
       const updated = await apiClient.post<ManagedEvent>(`/events/${target.id}/add-seats`, { seats })
       setEvents((current) => current.map((event) => event.id === target.id ? updated : event))
+      toast?.notify('Seats added')
       setSeatsTarget(null)
       setSeatsToAdd('')
     } catch (error) {
@@ -237,6 +263,7 @@ function AdminWorkspace() {
                 key={event.id}
                 aria-label={event.name}
                 className={`admin-event-row ${fracturingIds.has(event.id) ? 'ticket-fracture' : ''}`}
+                onPointerMove={trackEventPointer}
                 style={{ '--card-order': index } as React.CSSProperties}
               >
                 <div className="admin-event-copy">
@@ -258,9 +285,9 @@ function AdminWorkspace() {
                 </div>
                 {seatsTarget?.id === event.id && (
                   <form className="seat-add-form" onSubmit={confirmAddSeats}>
-                    <label className="filter-field">
+                    <label className="filter-field" htmlFor="seats-to-add">
                       <span>Seats to add</span>
-                      <input aria-label="Seats to add" min="1" step="1" required type="number" value={seatsToAdd} onChange={(change) => setSeatsToAdd(change.target.value)} />
+                      <input id="seats-to-add" min="1" step="1" required type="number" value={seatsToAdd} onChange={(change) => setSeatsToAdd(change.target.value)} />
                     </label>
                     <PrimaryButton type="submit" disabled={addingSeats}>Confirm seat addition</PrimaryButton>
                     <button className="text-action" type="button" onClick={() => setSeatsTarget(null)}>Dismiss</button>
@@ -278,15 +305,15 @@ function AdminWorkspace() {
             <h2 id="event-form-title">{editingEvent ? 'Edit event' : 'Add event'}</h2>
             {actionError && <p className="state-banner error-banner" role="alert">{actionError}</p>}
             <form className="admin-event-form" onSubmit={(event) => void saveEvent(event)}>
-              <label className="filter-field"><span>Event code</span><input aria-label="Event code" required maxLength={64} value={formValues.eventCode} onChange={(event) => setFormValues((current) => ({ ...current, eventCode: event.target.value }))} /></label>
-              <label className="filter-field"><span>Event name</span><input aria-label="Event name" required maxLength={200} value={formValues.name} onChange={(event) => setFormValues((current) => ({ ...current, name: event.target.value }))} /></label>
-              <label className="filter-field"><span>Venue</span><input aria-label="Venue" required maxLength={200} value={formValues.venue} onChange={(event) => setFormValues((current) => ({ ...current, venue: event.target.value }))} /></label>
-              <label className="filter-field"><span>Category</span><select aria-label="Category" value={formValues.category} onChange={(event) => setFormValues((current) => ({ ...current, category: event.target.value as EventCategory }))}>
+              <label className="filter-field" htmlFor="event-code"><span>Event code</span><input id="event-code" required maxLength={64} value={formValues.eventCode} onChange={(event) => setFormValues((current) => ({ ...current, eventCode: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-name"><span>Event name</span><input id="event-name" required maxLength={200} value={formValues.name} onChange={(event) => setFormValues((current) => ({ ...current, name: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-venue"><span>Venue</span><input id="event-venue" required maxLength={200} value={formValues.venue} onChange={(event) => setFormValues((current) => ({ ...current, venue: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-category"><span>Category</span><select id="event-category" value={formValues.category} onChange={(event) => setFormValues((current) => ({ ...current, category: event.target.value as EventCategory }))}>
                 <option value="CONCERT">Concert</option><option value="CONFERENCE">Conference</option><option value="SPORTS">Sports</option><option value="THEATRE">Theatre</option>
               </select></label>
-              <label className="filter-field"><span>Start date and time</span><input aria-label="Start date and time" required type="datetime-local" value={formValues.startsAt} onChange={(event) => setFormValues((current) => ({ ...current, startsAt: event.target.value }))} /></label>
-              <label className="filter-field"><span>Ticket price</span><input aria-label="Ticket price" required min="0" step="0.01" type="number" value={formValues.ticketPrice} onChange={(event) => setFormValues((current) => ({ ...current, ticketPrice: event.target.value }))} /></label>
-              <label className="filter-field"><span>Available seats</span><input aria-label="Available seats" required min="0" step="1" type="number" value={formValues.seatsAvailable} onChange={(event) => setFormValues((current) => ({ ...current, seatsAvailable: Number(event.target.value) }))} /></label>
+              <label className="filter-field" htmlFor="event-starts-at"><span>Start date and time</span><input id="event-starts-at" required type="datetime-local" value={formValues.startsAt} onChange={(event) => setFormValues((current) => ({ ...current, startsAt: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-price"><span>Ticket price</span><input id="event-price" required min="0" step="0.01" type="number" value={formValues.ticketPrice} onChange={(event) => setFormValues((current) => ({ ...current, ticketPrice: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-seats"><span>Available seats</span><input id="event-seats" required min="0" step="1" type="number" value={formValues.seatsAvailable} onChange={(event) => setFormValues((current) => ({ ...current, seatsAvailable: Number(event.target.value) }))} /></label>
               <div className="dialog-actions">
                 <button className="secondary-action" type="button" onClick={closeEventForm}>Cancel</button>
                 <PrimaryButton type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save event'}</PrimaryButton>

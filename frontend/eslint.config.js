@@ -20,7 +20,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/auth/AuthContext.tsx'],
+    files: ['src/auth/AuthContext.tsx', 'src/toast/ToastContext.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

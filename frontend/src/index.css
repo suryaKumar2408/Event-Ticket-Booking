@@ -1,22 +1,30 @@
 @import 'tailwindcss';
 
 :root {
-  --surface: #ebebd8;
-  --ink: #455230;
-  --muted-ink: #9ba685;
-  --hairline: #9ba685;
-  --moss: #637545;
-  --sage: #9ba685;
-  --error: #a63a2b;
-  --terracotta: #637545;
-  --amber: #637545;
+  --canvas: #1b262c;
+  --ticket-surface: #0f4c75;
+  --accent: #3282b8;
+  --ice: #bbe1fa;
+  --metadata: #8fbad9;
+  --confirmed: #2ec4b6;
+  --danger: #e63946;
+  --surface: var(--canvas);
+  --ink: var(--ice);
+  --muted-ink: var(--metadata);
+  --hairline: var(--metadata);
+  --moss: var(--accent);
+  --sage: var(--metadata);
+  --error: var(--danger);
+  --terracotta: var(--accent);
+  --amber: var(--accent);
   --display-font: 'Newsreader', Georgia, serif;
   --body-font: 'DM Sans', 'Segoe UI', sans-serif;
   --sunset-depth: 0%;
+  --scroll-progress: 0;
 
   font-family: var(--body-font);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
+  color: var(--ice);
+  background: color-mix(in srgb, var(--canvas) calc(100% - var(--sunset-depth)), var(--ticket-surface) var(--sunset-depth));
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -28,7 +36,8 @@ body {
   min-width: 0;
   min-height: 100vh;
   line-height: 1.5;
-  background: color-mix(in srgb, var(--surface) calc(100% - var(--sunset-depth)), #e2dfc8 var(--sunset-depth));
+  background: color-mix(in srgb, var(--canvas) calc(100% - var(--sunset-depth)), var(--ticket-surface) var(--sunset-depth));
+  color: var(--ice);
   transition: background-color 240ms linear;
 }
 
@@ -40,6 +49,30 @@ button,
 input,
 select {
   font: inherit;
+}
+
+body::before {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #3282b8, #bbe1fa);
+  content: '';
+  pointer-events: none;
+  transform: scaleX(var(--scroll-progress));
+  transform-origin: left center;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
 }
 
 .tabular-data,
