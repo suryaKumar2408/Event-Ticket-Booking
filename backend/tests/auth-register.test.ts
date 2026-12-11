@@ -11,14 +11,12 @@ const { app } = await import("../src/app.js");
 
 describe("POST /api/auth/register", () => {
   it("creates a normalized user and returns an expiring token without the hash", async () => {
-    const response = await request(app)
-      .post("/api/auth/register")
-      .send({
-        name: "Maya Chen",
-        email: "MAYA.CHEN@example.com",
-        password: "correct-horse-battery",
-        role: "ADMIN",
-      });
+    const response = await request(app).post("/api/auth/register").send({
+      name: "Maya Chen",
+      email: "MAYA.CHEN@example.com",
+      password: "correct-horse-battery",
+      role: "ADMIN",
+    });
 
     expect(response.status).toBe(201);
     expect(response.body.user).toEqual({

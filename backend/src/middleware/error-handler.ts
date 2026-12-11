@@ -1,6 +1,8 @@
 import type { ErrorRequestHandler } from "express";
 
 type ErrorWithMetadata = Error & {
+  code?: string;
+  details?: unknown;
   status?: number;
   statusCode?: number;
   type?: string;
@@ -37,9 +39,11 @@ export const errorHandler: ErrorRequestHandler = (
   const isClientError = status !== undefined && status >= 400 && status < 500;
   response.status(isClientError ? status : 500).json({
     error: {
-      code: isClientError ? "REQUEST_ERROR" : "INTERNAL_SERVER_ERROR",
+      code:
+        (isClientError && parsedError.code) ||
+        (isClientError ? "REQUEST_ERROR" : "INTERNAL_SERVER_ERROR"),
       message: isClientError ? parsedError.message : "Internal server error",
-      details: null,
+      details: isClientError ? (parsedError.details ?? null) : null,
     },
   });
 };
