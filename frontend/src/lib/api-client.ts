@@ -58,4 +58,7 @@ export const apiClient = {
   get: <T = unknown>(path: string) => request<T>(path),
   post: <T = unknown>(path: string, body: unknown) =>
     request<T>(path, { method: 'POST', body }),
+  put: <T = unknown>(path: string, body: unknown) =>
+    request<T>(path, { method: 'PUT', body }),
+  delete: (path: string) => request<null>(path, { method: 'DELETE' }),
 }

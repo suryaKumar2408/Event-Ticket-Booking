@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { PrimaryButton } from '../components/PrimaryButton'
+import { SiteNavigation } from '../components/SiteNavigation'
 import { ApiError, apiClient } from '../lib/api-client'
 
 type EventCategory = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
@@ -323,13 +324,7 @@ function DashboardContent({
   return (
     <main className="event-dashboard">
       <div className="ticket-office">
-        <header className="masthead">
-          <a className="wordmark" href="/">EVENT TICKET BOOKING</a>
-          <nav className="dashboard-nav" aria-label="Main navigation">
-            <a aria-current="page" href="/">Events</a>
-            <a href="/account">Your account</a>
-          </nav>
-        </header>
+        <SiteNavigation />
         <section className="dashboard-heading">
           <p className="eyebrow">THE EVENT EDITION / 01</p>
           <h1>Find your next night out.</h1>
