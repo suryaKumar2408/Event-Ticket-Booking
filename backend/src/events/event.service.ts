@@ -1,5 +1,9 @@
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../db/prisma.js";
+import {
+  buildEventSearchWhere,
+  type EventSearchFilters,
+} from "./event-search.query.js";
 
 export type EventInput = {
   eventCode: string;
@@ -110,6 +114,13 @@ export async function deleteEvent(id: string): Promise<void> {
 export async function listUpcomingEvents() {
   return prisma.event.findMany({
     where: { startsAt: { gt: new Date() } },
+    orderBy: { startsAt: "asc" },
+  });
+}
+
+export async function searchEvents(filters: EventSearchFilters) {
+  return prisma.event.findMany({
+    where: buildEventSearchWhere(filters),
     orderBy: { startsAt: "asc" },
   });
 }

@@ -1,10 +1,12 @@
 import type { RequestHandler, Response } from "express";
 import { z } from "zod";
 import type { EventInput } from "./event.service.js";
+import type { EventSearchFilters } from "./event-search.query.js";
 import {
   createEvent,
   deleteEvent,
   listUpcomingEvents,
+  searchEvents,
   updateEvent,
 } from "./event.service.js";
 
@@ -27,6 +29,76 @@ const eventSchema = z.object({
   ticketPrice: decimalPrice,
   seatsAvailable: z.number().int().min(0),
 });
+
+const utcDateFilter = z.string().refine((value) => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const parsedDate = new Date(`${value}T00:00:00.000Z`);
+    return (
+      Number.isFinite(parsedDate.getTime()) &&
+      parsedDate.toISOString().slice(0, 10) === value
+    );
+  }
+
+  if (!z.iso.datetime({ offset: false }).safeParse(value).success) {
+    return false;
+  }
+
+  const parsedDate = new Date(value);
+  return (
+    Number.isFinite(parsedDate.getTime()) &&
+    parsedDate.toISOString().slice(0, 10) === value.slice(0, 10)
+  );
+});
+
+const searchSchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    venue: z.string().trim().min(1).optional(),
+    category: z.enum(["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"]).optional(),
+    date_from: utcDateFilter.optional(),
+    date_to: utcDateFilter.optional(),
+    min_price: z
+      .string()
+      .regex(/^\d{1,8}(?:\.\d{1,2})?$/)
+      .optional(),
+    max_price: z
+      .string()
+      .regex(/^\d{1,8}(?:\.\d{1,2})?$/)
+      .optional(),
+  })
+  .superRefine((filters, context) => {
+    if (
+      filters.min_price !== undefined &&
+      filters.max_price !== undefined &&
+      Number(filters.min_price) > Number(filters.max_price)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["max_price"],
+        message: "max_price must be greater than or equal to min_price",
+      });
+    }
+
+    if (filters.date_from && filters.date_to) {
+      const start = new Date(
+        filters.date_from.length === 10
+          ? `${filters.date_from}T00:00:00.000Z`
+          : filters.date_from,
+      );
+      const end = new Date(
+        filters.date_to.length === 10
+          ? `${filters.date_to}T23:59:59.999Z`
+          : filters.date_to,
+      );
+      if (start > end) {
+        context.addIssue({
+          code: "custom",
+          path: ["date_to"],
+          message: "date_to must be on or after date_from",
+        });
+      }
+    }
+  });
 
 function sendValidationError(response: Response, issues: z.ZodIssue[]): void {
   response.status(400).json({
@@ -122,6 +194,35 @@ export const listEventsController: RequestHandler = async (
 ) => {
   try {
     response.status(200).json(await listUpcomingEvents());
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const searchEventsController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  const parsed = searchSchema.safeParse(request.query);
+  if (!parsed.success) {
+    response.status(422).json({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Event search filters are invalid",
+        details: parsed.error.issues.map(({ path, message }) => ({
+          path,
+          message,
+        })),
+      },
+    });
+    return;
+  }
+
+  try {
+    response
+      .status(200)
+      .json(await searchEvents(parsed.data as EventSearchFilters));
   } catch (error) {
     next(error);
   }
