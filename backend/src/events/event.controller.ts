@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { EventInput } from "./event.service.js";
 import type { EventSearchFilters } from "./event-search.query.js";
 import {
+  addEventSeats,
+  bookTickets,
   createEvent,
   deleteEvent,
   listUpcomingEvents,
@@ -100,11 +102,15 @@ const searchSchema = z
     }
   });
 
-function sendValidationError(response: Response, issues: z.ZodIssue[]): void {
+function sendValidationError(
+  response: Response,
+  issues: z.ZodIssue[],
+  message = "Event details are invalid",
+): void {
   response.status(400).json({
     error: {
       code: "VALIDATION_ERROR",
-      message: "Event details are invalid",
+      message,
       details: issues.map(({ path, message }) => ({ path, message })),
     },
   });
@@ -130,6 +136,78 @@ export const createEventController: RequestHandler = async (
 
   try {
     response.status(201).json(await createEvent(input));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const bookTicketsController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  const id = z.uuid().safeParse(request.params.id);
+  if (!id.success) {
+    response.status(400).json({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Event id is invalid",
+        details: null,
+      },
+    });
+    return;
+  }
+
+  const parsed = z
+    .object({ tickets: z.number().int().min(1) })
+    .safeParse(request.body);
+  if (!parsed.success) {
+    sendValidationError(
+      response,
+      parsed.error.issues,
+      "Booking details are invalid",
+    );
+    return;
+  }
+
+  try {
+    response
+      .status(201)
+      .json(
+        await bookTickets(id.data, request.auth!.userId, parsed.data.tickets),
+      );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addEventSeatsController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  const id = z.uuid().safeParse(request.params.id);
+  if (!id.success) {
+    response.status(400).json({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Event id is invalid",
+        details: null,
+      },
+    });
+    return;
+  }
+
+  const parsed = z
+    .object({ seats: z.number().int().min(1) })
+    .safeParse(request.body);
+  if (!parsed.success) {
+    sendValidationError(response, parsed.error.issues, "Seat count is invalid");
+    return;
+  }
+
+  try {
+    response.status(200).json(await addEventSeats(id.data, parsed.data.seats));
   } catch (error) {
     next(error);
   }

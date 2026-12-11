@@ -55,6 +55,28 @@ function eventNotFoundError(): Error & { code: string; status: number } {
   return error;
 }
 
+function eventBookingConflictError(): Error & { code: string; status: number } {
+  const error = new Error("Event is unavailable for booking") as Error & {
+    code: string;
+    status: number;
+  };
+  error.code = "EVENT_NOT_AVAILABLE";
+  error.status = 409;
+  return error;
+}
+
+function eventHasBookingsError(): Error & { code: string; status: number } {
+  const error = new Error(
+    "Event cannot be deleted because it has bookings",
+  ) as Error & {
+    code: string;
+    status: number;
+  };
+  error.code = "EVENT_HAS_BOOKINGS";
+  error.status = 409;
+  return error;
+}
+
 function mapEventMutationError(error: unknown): never {
   if (eventCodeConflict(error)) {
     throw createEventCodeError();
@@ -67,6 +89,15 @@ function mapEventMutationError(error: unknown): never {
     error.code === "P2025"
   ) {
     throw eventNotFoundError();
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2003"
+  ) {
+    throw eventHasBookingsError();
   }
 
   throw error;
@@ -105,7 +136,71 @@ export async function updateEvent(id: string, input: EventInput) {
 
 export async function deleteEvent(id: string): Promise<void> {
   try {
-    await prisma.event.delete({ where: { id } });
+    await prisma.$transaction(async (transaction) => {
+      const booking = await transaction.booking.findFirst({
+        where: { eventId: id },
+        select: { id: true },
+      });
+      if (booking) {
+        throw eventHasBookingsError();
+      }
+
+      await transaction.event.delete({ where: { id } });
+    });
+  } catch (error) {
+    mapEventMutationError(error);
+  }
+}
+
+export async function bookTickets(
+  eventId: string,
+  userId: string,
+  tickets: number,
+) {
+  return prisma.$transaction(async (transaction) => {
+    const now = new Date();
+    const seatUpdate = await transaction.event.updateMany({
+      where: {
+        id: eventId,
+        seatsAvailable: { gte: tickets },
+        startsAt: { gt: now },
+      },
+      data: { seatsAvailable: { decrement: tickets } },
+    });
+
+    if (seatUpdate.count !== 1) {
+      const event = await transaction.event.findUnique({
+        where: { id: eventId },
+        select: { id: true },
+      });
+      if (!event) {
+        throw eventNotFoundError();
+      }
+      throw eventBookingConflictError();
+    }
+
+    const event = await transaction.event.findUniqueOrThrow({
+      where: { id: eventId },
+      select: { ticketPrice: true },
+    });
+
+    return transaction.booking.create({
+      data: {
+        userId,
+        eventId,
+        tickets,
+        totalPrice: event.ticketPrice.mul(tickets),
+      },
+    });
+  });
+}
+
+export async function addEventSeats(eventId: string, seats: number) {
+  try {
+    return await prisma.event.update({
+      where: { id: eventId },
+      data: { seatsAvailable: { increment: seats } },
+    });
   } catch (error) {
     mapEventMutationError(error);
   }
