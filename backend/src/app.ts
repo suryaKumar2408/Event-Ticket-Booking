@@ -1,5 +1,6 @@
 import express from "express";
 import { authRouter } from "./auth/auth.routes.js";
+import { bookingRouter } from "./bookings/booking.routes.js";
 import { eventRouter } from "./events/event.routes.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -10,6 +11,7 @@ app.get("/api/health", (_request, response) => {
   response.status(200).json({ status: "ok" });
 });
 app.use("/api/auth", authRouter);
+app.use("/api/bookings", bookingRouter);
 app.use("/api/events", eventRouter);
 app.use(errorHandler);
 
