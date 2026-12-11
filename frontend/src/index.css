@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+:root {
+  --surface: #faf9f6;
+  --ink: #111315;
+  --muted-ink: #696a68;
+  --hairline: #d9d7d1;
+  --terracotta: #d94e34;
+  --amber: #c87d20;
+  --display-font: 'Newsreader', Georgia, serif;
+  --body-font: 'DM Sans', 'Segoe UI', sans-serif;
+
+  font-family: var(--body-font);
+  color: var(--ink);
+  background: var(--surface);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100vh;
+}
