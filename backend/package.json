@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv run -f .env -- prisma migrate deploy",
-    "prisma:migrate:dev": "prisma migrate dev"
+    "prisma:migrate:dev": "prisma migrate dev",
+    "db:seed": "dotenv run -f .env -- tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
