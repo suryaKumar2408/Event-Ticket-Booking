@@ -47,7 +47,7 @@ h1 {
   max-width: 680px;
   margin: 16px 0 44px;
   font-family: var(--display-font);
-  font-size: clamp(42px, 7vw, 76px);
+  font-size: clamp(38px, 4.5vw, 58px);
   font-weight: 400;
   line-height: 1.02;
 }
@@ -57,6 +57,175 @@ h1 {
   border-top: 1px solid var(--hairline);
 }
 
+.wordmark {
+  color: inherit;
+  text-decoration: none;
+}
+
+.auth-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: clamp(40px, 8vw, 128px);
+  align-items: start;
+  padding: clamp(64px, 11vh, 112px) 0 72px;
+}
+
+.auth-editorial {
+  max-width: 620px;
+}
+
+.auth-editorial h1 {
+  margin-bottom: 20px;
+}
+
+.editorial-note {
+  max-width: 300px;
+  margin: 0 0 40px;
+  color: var(--muted-ink);
+  font-family: var(--display-font);
+  font-size: 21px;
+}
+
+.auth-panel {
+  border: 1px solid var(--hairline);
+  background: #fffefa;
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.form-heading {
+  margin-bottom: 28px;
+}
+
+.form-heading h2 {
+  margin: 8px 0 0;
+  font-family: var(--display-font);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.auth-form {
+  display: grid;
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  border: 1px solid #c9c7c0;
+  border-radius: 0;
+  background: var(--surface);
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--terracotta);
+}
+
+.field-error {
+  color: #a93625;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.form-alert {
+  margin: -8px 0 0;
+  border-left: 2px solid var(--terracotta);
+  background: #fff0eb;
+  padding: 10px 12px;
+  color: #842d20;
+  font-size: 13px;
+}
+
+.primary-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 48px;
+  border: 1px solid var(--terracotta);
+  border-radius: 0;
+  background: var(--terracotta);
+  color: #fffefa;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  border-color: #b93e29;
+  background: #b93e29;
+}
+
+.primary-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.primary-button:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.pond-ripple {
+  position: absolute;
+  z-index: -1;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: pond-ripple 620ms ease-out forwards;
+}
+
+@keyframes pond-ripple {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(8);
+  }
+}
+
+.form-switch {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+}
+
+.form-switch a,
+.home-links a {
+  color: var(--terracotta);
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 20px;
+}
+
 @media (max-width: 600px) {
   .ticket-office {
     width: min(100% - 32px, 1120px);
@@ -64,5 +233,24 @@ h1 {
 
   .opening-note {
     padding-top: 88px;
+  }
+
+  .auth-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-top: 56px;
+  }
+
+  .auth-editorial h1 {
+    max-width: 480px;
+    font-size: 38px;
+  }
+
+  .editorial-note {
+    margin-bottom: 22px;
+  }
+
+  .auth-panel {
+    padding: 24px 20px;
   }
 }
