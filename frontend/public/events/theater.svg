@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <defs>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#431F1C"/><stop offset=".2" stop-color="#7B3428"/><stop offset=".43" stop-color="#301B1C"/><stop offset=".62" stop-color="#7B3428"/><stop offset=".82" stop-color="#351B1B"/><stop offset="1" stop-color="#5D2821"/></linearGradient>
+    <linearGradient id="stage" x1="600" y1="120" x2="600" y2="476" gradientUnits="userSpaceOnUse"><stop stop-color="#F3AE52" stop-opacity=".45"/><stop offset="1" stop-color="#EF6F4D" stop-opacity="0"/></linearGradient>
+    <radialGradient id="foot"><stop stop-color="#FFF0C7"/><stop offset=".2" stop-color="#FFC461" stop-opacity=".85"/><stop offset="1" stop-color="#EF6F4D" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="#171315" d="M0 0h1200v520H0z"/>
+  <path fill="url(#curtain)" d="M0 0h246c-37 108-14 228 22 340 30 92 24 143 5 180H0V0Zm1200 0H954c37 108 14 228-22 340-30 92-24 143-5 180h273V0Z"/>
+  <path stroke="#F3AE52" stroke-opacity=".2" stroke-width="6" d="M172 0c-52 158 32 270 51 388s-4 132-4 132M1028 0c52 158-32 270-51 388s4 132 4 132"/>
+  <path fill="url(#stage)" d="M382 156h436l178 336H204l178-336Z"/>
+  <path fill="#111315" d="M175 443h850v77H175z"/>
+  <path fill="url(#foot)" d="M255 420h690v72H255z"/>
+  <circle cx="310" cy="440" r="30" fill="url(#foot)"/><circle cx="455" cy="440" r="30" fill="url(#foot)"/><circle cx="600" cy="440" r="30" fill="url(#foot)"/><circle cx="745" cy="440" r="30" fill="url(#foot)"/><circle cx="890" cy="440" r="30" fill="url(#foot)"/>
+  <path stroke="#F3AE52" stroke-opacity=".48" stroke-width="3" d="M254 421h692"/>
+</svg>

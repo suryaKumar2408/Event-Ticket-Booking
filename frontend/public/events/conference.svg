@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <defs>
+    <linearGradient id="room" x1="600" y1="0" x2="600" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#56402B"/><stop offset=".5" stop-color="#272422"/><stop offset="1" stop-color="#111315"/></linearGradient>
+    <linearGradient id="light" x1="600" y1="38" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE3A0" stop-opacity=".6"/><stop offset="1" stop-color="#F3AE52" stop-opacity="0"/></linearGradient>
+    <radialGradient id="stage"><stop stop-color="#FFD884" stop-opacity=".75"/><stop offset="1" stop-color="#E99542" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#room)" d="M0 0h1200v520H0z"/>
+  <path stroke="#C59A58" stroke-opacity=".3" d="M72 0v338M1128 0v338M138 0v286M1062 0v286"/>
+  <path fill="url(#light)" d="m475 36 250 0 256 376H219L475 36Z"/>
+  <path fill="#18191A" stroke="#A97A3E" stroke-opacity=".55" d="M365 265h470l72 155H293l72-155Z"/>
+  <path fill="url(#stage)" d="M600 204c160 0 290 87 290 194H310c0-107 130-194 290-194Z"/>
+  <path fill="#171819" d="M0 381h1200v139H0z"/>
+  <path stroke="#F3AE52" stroke-opacity=".5" stroke-width="3" d="M372 416h456M420 440h360"/>
+  <path fill="#101214" d="M0 452h1200v68H0z"/>
+  <path stroke="#F3AE52" stroke-opacity=".24" d="M96 486h1008"/>
+</svg>

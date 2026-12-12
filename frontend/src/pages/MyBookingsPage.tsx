@@ -4,6 +4,7 @@ import { PrimaryButton } from '../components/PrimaryButton'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
 import { ApiError, apiClient } from '../lib/api-client'
 import { useOptionalToast } from '../toast/ToastContext'
+import { ticketArtworkPath, ticketArtworkSlug } from '../lib/ticket-art'
 
 type Booking = {
   id: string
@@ -16,6 +17,7 @@ type Booking = {
     name: string
     venue: string
     startsAt: string
+    category: 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
   }
 }
 
@@ -137,13 +139,15 @@ export function MyBookingsPage() {
             {bookings.map((booking, index) => {
               const canCancel = booking.status === 'CONFIRMED' && new Date(booking.event.startsAt).getTime() > now
               const isFracturing = fracturingIds.has(booking.id)
+              const artworkPath = ticketArtworkPath(booking.event.category)
               return (
                 <article
                   key={booking.id}
                   aria-label={booking.event.name}
-                  className={`history-ticket ${isFracturing ? 'ticket-fracture' : ''} ${booking.status === 'CANCELLED' ? 'ticket-past' : ''}`}
+                  className={`history-ticket ticket-art-${ticketArtworkSlug(booking.event.category)} ${isFracturing ? 'ticket-fracture' : ''} ${booking.status === 'CANCELLED' ? 'ticket-past' : ''}`}
+                  data-ticket-art={artworkPath}
                   onPointerMove={trackSpotlight}
-                  style={{ '--card-order': index } as React.CSSProperties}
+                  style={{ '--card-order': index, '--ticket-artwork': `url("${artworkPath}")` } as React.CSSProperties}
                 >
                   <div className="history-ticket-main">
                     <div className="ticket-perforation" aria-hidden="true"><span>{booking.id.slice(0, 8).toUpperCase()}</span><span>BOOKING RECORD</span></div>

@@ -3133,3 +3133,127 @@ body::after {
 .event-ticket-theatre .ticket-rule {
   background: linear-gradient(90deg, rgb(255 183 3 / 14%), transparent 72%);
 }
+
+.event-ticket,
+.history-ticket {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  -webkit-mask-image:
+    radial-gradient(circle 14px at calc(100% - 196px) 0, transparent 98%, #000 104%),
+    radial-gradient(circle 14px at calc(100% - 196px) 100%, transparent 98%, #000 104%);
+  mask-image:
+    radial-gradient(circle 14px at calc(100% - 196px) 0, transparent 98%, #000 104%),
+    radial-gradient(circle 14px at calc(100% - 196px) 100%, transparent 98%, #000 104%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.event-ticket::after,
+.history-ticket::after {
+  position: absolute;
+  z-index: 4;
+  inset: 6px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  content: '';
+  pointer-events: none;
+}
+
+.event-ticket-main,
+.history-ticket-main {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.event-ticket-main::before,
+.history-ticket-main::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-color: #1b2026;
+  background-image:
+    linear-gradient(95deg, rgba(17, 19, 21, 0.92) 0%, rgba(17, 19, 21, 0.74) 55%, rgba(17, 19, 21, 0.90) 100%),
+    var(--ticket-artwork, url('/events/concert.svg'));
+  background-size: cover;
+  background-position: center;
+  content: '';
+  pointer-events: none;
+  transform: scale(1);
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.event-ticket:hover .event-ticket-main::before,
+.history-ticket:hover .history-ticket-main::before {
+  transform: scale(1.04);
+}
+
+.event-ticket .ticket-rule,
+.event-ticket .ticket-content,
+.history-ticket .ticket-perforation,
+.history-ticket .history-ticket-content {
+  position: relative;
+  z-index: 1;
+}
+
+.event-ticket-stub,
+.history-ticket-stub {
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+}
+
+.event-ticket-stub {
+  border-left: 2px dashed rgb(243 174 82 / 35%);
+}
+
+.history-ticket-stub {
+  border-left: 2px dashed rgb(243 174 82 / 35%);
+}
+
+.event-ticket-stub::after,
+.history-ticket-stub::after {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 3px;
+  bottom: 8px;
+  width: 4px;
+  background: radial-gradient(circle, rgb(243 174 82 / 52%) 0 1px, transparent 1.5px) center top / 4px 10px repeat-y;
+  content: '';
+  pointer-events: none;
+}
+
+@supports not ((mask-image: radial-gradient(circle, #000, transparent)) or (-webkit-mask-image: radial-gradient(circle, #000, transparent))) {
+  .event-ticket,
+  .history-ticket {
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .event-ticket,
+  .history-ticket {
+    -webkit-mask-image:
+      radial-gradient(circle 14px at 0 calc(100% - 164px), transparent 98%, #000 104%),
+      radial-gradient(circle 14px at 100% calc(100% - 164px), transparent 98%, #000 104%);
+    mask-image:
+      radial-gradient(circle 14px at 0 calc(100% - 164px), transparent 98%, #000 104%),
+      radial-gradient(circle 14px at 100% calc(100% - 164px), transparent 98%, #000 104%);
+  }
+
+  .event-ticket-stub,
+  .history-ticket-stub {
+    border-top: 2px dashed rgb(243 174 82 / 35%);
+    border-left: 0;
+    min-height: 164px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-ticket-main::before,
+  .history-ticket-main::before {
+    transition: none;
+  }
+}

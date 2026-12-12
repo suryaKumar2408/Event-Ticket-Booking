@@ -64,11 +64,11 @@ describe('MyBookingsPage booking history', () => {
           makeBooking({
             id: 'booking-cancelled',
             status: 'CANCELLED',
-            event: { id: 'event-2', name: 'Old Booking', venue: 'Civic Room', startsAt: '2030-02-01T18:00:00.000Z' },
+            event: { id: 'event-2', name: 'Old Booking', venue: 'Civic Room', startsAt: '2030-02-01T18:00:00.000Z', category: 'THEATRE' },
           }),
           makeBooking({
             id: 'booking-started',
-            event: { id: 'event-3', name: 'Started Show', venue: 'Open Arena', startsAt: '2020-02-01T18:00:00.000Z' },
+            event: { id: 'event-3', name: 'Started Show', venue: 'Open Arena', startsAt: '2020-02-01T18:00:00.000Z', category: 'SPORTS' },
           }),
         ]),
       ),

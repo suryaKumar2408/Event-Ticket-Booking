@@ -4,6 +4,7 @@ import { PrimaryButton } from '../components/PrimaryButton'
 import { ApiError, apiClient } from '../lib/api-client'
 import { useOptionalToast } from '../toast/ToastContext'
 import { useSunsetScroll } from '../hooks/useSunsetScroll'
+import { ticketArtworkPath, ticketArtworkSlug } from '../lib/ticket-art'
 
 type EventCategory = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
@@ -146,6 +147,7 @@ function TicketCard({
   const isUnavailable = isSoldOut || hasStarted
   const total = Number(event.ticketPrice) * quantity
   const ticketDate = formatTicketDate(event.startsAt)
+  const artworkPath = ticketArtworkPath(event.category)
 
   function trackPointer(eventPointer: PointerEvent<HTMLElement>) {
     const bounds = eventPointer.currentTarget.getBoundingClientRect()
@@ -162,9 +164,10 @@ function TicketCard({
   return (
     <article
       aria-label={event.name}
-      className={`event-ticket event-ticket-${event.category.toLowerCase()}`}
+      className={`event-ticket event-ticket-${event.category.toLowerCase()} ticket-art-${ticketArtworkSlug(event.category)}`}
+      data-ticket-art={artworkPath}
       onPointerMove={trackPointer}
-      style={{ '--card-order': index } as CSSProperties}
+      style={{ '--card-order': index, '--ticket-artwork': `url("${artworkPath}")` } as CSSProperties}
     >
       <div className="event-ticket-main">
         <div className="ticket-rule" aria-hidden="true">

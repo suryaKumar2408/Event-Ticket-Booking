@@ -157,6 +157,19 @@ describe('DashboardPage search and filters', () => {
 })
 
 describe('DashboardPage event cards and booking', () => {
+  it.each([
+    ['CONCERT', '/events/concert.svg'],
+    ['CONFERENCE', '/events/conference.svg'],
+    ['SPORTS', '/events/sports.svg'],
+    ['THEATRE', '/events/theater.svg'],
+  ] as const)('uses local artwork for %s events', async (category, artworkPath) => {
+    server.use(searchHandler([makeEvent({ category })]))
+    renderDashboard()
+
+    const card = await screen.findByRole('article', { name: /the late set/i })
+    expect(card).toHaveAttribute('data-ticket-art', artworkPath)
+  })
+
   it('shows the event date in a dedicated ticket date block', async () => {
     server.use(searchHandler([makeEvent({ startsAt: '2030-06-15T20:00:00.000Z' })]))
     renderDashboard()

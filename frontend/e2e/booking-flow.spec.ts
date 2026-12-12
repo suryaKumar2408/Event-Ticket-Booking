@@ -49,6 +49,28 @@ test('registers, searches, books, cancels, and restores event availability', asy
   await expect(event).toBeVisible()
   await expect(page.getByRole('region', { name: 'Upcoming events' })).toHaveAttribute('aria-busy', 'false')
   await expectNoHorizontalOverflow(1280)
+  const artworkPath = await event.getAttribute('data-ticket-art')
+  expect(artworkPath).toMatch(/^\/events\/(concert|conference|sports|theater)\.svg$/)
+  const artworkPaths = ['/events/concert.svg', '/events/conference.svg', '/events/sports.svg', '/events/theater.svg']
+  const artworkResponses = await Promise.all(
+    artworkPaths.map((path) => page.request.get(new URL(path, page.url()).toString())),
+  )
+  expect(artworkResponses.every((response) => response.ok())).toBe(true)
+  const ticketSurface = await event.evaluate((card) => {
+    const main = card.querySelector('.event-ticket-main')
+    const stub = card.querySelector('.event-ticket-stub')
+    const cardStyle = getComputedStyle(card)
+    return {
+      clipPath: cardStyle.clipPath,
+      maskImage: cardStyle.maskImage || cardStyle.webkitMaskImage,
+      artwork: main ? getComputedStyle(main, '::before').backgroundImage : '',
+      seam: stub ? getComputedStyle(stub).borderLeftStyle : '',
+    }
+  })
+  expect(ticketSurface.clipPath).toContain('polygon')
+  expect(ticketSurface.maskImage).toContain('radial-gradient')
+  expect(ticketSurface.artwork).toContain(artworkPath!.split('/').pop()!)
+  expect(ticketSurface.seam).toBe('dashed')
   await page.screenshot({ path: `${screenshotDirectory}/events-desktop.png`, fullPage: true })
   const desktopBarcodeClear = await event.evaluate((card) => {
     const barcode = card.querySelector('.ticket-stub-barcode')?.getBoundingClientRect()
@@ -62,6 +84,16 @@ test('registers, searches, books, cancels, and restores event availability', asy
 
   await page.setViewportSize({ width: 360, height: 800 })
   await expectNoHorizontalOverflow(360)
+  const mobileTicketSeam = await event.evaluate((card) => {
+    const stub = card.querySelector('.event-ticket-stub')
+    const cardStyle = getComputedStyle(card)
+    return {
+      maskImage: cardStyle.maskImage || cardStyle.webkitMaskImage,
+      seam: stub ? getComputedStyle(stub).borderTopStyle : '',
+    }
+  })
+  expect(mobileTicketSeam.maskImage).toContain('radial-gradient')
+  expect(mobileTicketSeam.seam).toBe('dashed')
   await page.screenshot({ path: `${screenshotDirectory}/events-mobile.png`, fullPage: true })
   const mobileBarcodeClear = await event.evaluate((card) => {
     const barcode = card.querySelector('.ticket-stub-barcode')?.getBoundingClientRect()
