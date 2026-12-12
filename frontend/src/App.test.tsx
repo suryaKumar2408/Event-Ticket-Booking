@@ -34,3 +34,28 @@ describe('account navigation', () => {
     expect(localStorage.getItem('event-ticketing-token')).toBeNull()
   })
 })
+
+describe('shared visual controls', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    window.history.replaceState({}, '', '/login')
+  })
+
+  it('starts Flashlight active on auth pages and allows it to be toggled', () => {
+    render(<App />)
+
+    const flashlight = screen.getByRole('button', { name: 'Flashlight' })
+    expect(flashlight).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(flashlight)
+    expect(flashlight).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('shows a 16-shard transition when moving between auth routes', async () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
+
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(await screen.findByTestId('glass-shatter-overlay')).toHaveAttribute('data-shard-count', '16')
+  })
+})
