@@ -50,6 +50,23 @@ function searchHandler(response: EventFixture[] = [makeEvent()]) {
 }
 
 describe('DashboardPage search and filters', () => {
+  it('synchronizes quick category filters with the select and resets all URL filters', async () => {
+    const user = userEvent.setup()
+    server.use(searchHandler())
+    renderDashboard('/?name=Late&venue=Foundry&category=CONCERT&min_price=10&max_price=40')
+
+    await screen.findByRole('heading', { name: 'The Late Set' })
+    await user.click(screen.getByRole('button', { name: 'Sports' }))
+
+    expect(screen.getByLabelText('Category')).toHaveValue('SPORTS')
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }))
+
+    expect(screen.getByLabelText('Name')).toHaveValue('')
+    expect(screen.getByLabelText('Venue')).toHaveValue('')
+    expect(screen.getByLabelText('Category')).toHaveValue('')
+    await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent(''))
+  })
+
   it('restores search filters from the URL and keeps changed filters in the URL', async () => {
     const user = userEvent.setup()
     server.use(searchHandler())
