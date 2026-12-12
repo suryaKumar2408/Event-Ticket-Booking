@@ -166,6 +166,47 @@ describe('AdminPage event management', () => {
       'An event with this event code already exists',
     )
   })
+
+  it('sets the local start-time minimum and shows a create validation error', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('*/api/events', () => HttpResponse.json([])),
+      http.post('*/api/events', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Event start time must be in the future',
+              details: [{ path: ['startsAt'], message: 'Event start time must be in the future' }],
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderAdmin()
+
+    await screen.findByText('No events to manage.')
+    await user.click(screen.getByRole('button', { name: 'Add event' }))
+    const startTime = screen.getByLabelText('Start date and time')
+    const minimum = new Date(`${(startTime as HTMLInputElement).min}:00`)
+
+    await user.type(screen.getByLabelText('Event code'), 'NIGHT-001')
+    await user.type(screen.getByLabelText('Event name'), 'The Late Set')
+    await user.type(screen.getByLabelText('Venue'), 'Foundry Hall')
+    await user.selectOptions(screen.getByLabelText('Category'), 'CONCERT')
+    await user.type(startTime, '2030-06-15T20:00')
+    await user.type(screen.getByLabelText('Ticket price'), '24.00')
+    await user.type(screen.getByLabelText('Available seats'), '32')
+    await user.click(screen.getByRole('button', { name: 'Save event' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Event start time must be in the future',
+    )
+    expect((startTime as HTMLInputElement).min).not.toBe('')
+    expect(minimum.getTime()).toBeLessThanOrEqual(Date.now())
+    expect(Date.now() - minimum.getTime()).toBeLessThan(120_000)
+  })
 })
 
 describe('admin role visibility', () => {

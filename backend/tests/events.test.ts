@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
+import { prisma } from "../src/db/prisma.js";
 import { testDatabase } from "./test-database.js";
 
 const signingSecret =
@@ -38,6 +39,21 @@ async function createEvent(input = eventInput()) {
     .post("/api/events")
     .set("Authorization", adminAuthorization)
     .send(input);
+}
+
+async function createStoredEvent(overrides: Record<string, unknown> = {}) {
+  const input = eventInput(overrides);
+  return prisma.event.create({
+    data: {
+      eventCode: input.eventCode as string,
+      name: input.name as string,
+      venue: input.venue as string,
+      category: input.category as "CONCERT" | "CONFERENCE" | "SPORTS" | "THEATRE",
+      startsAt: new Date(input.startsAt as string),
+      ticketPrice: String(input.ticketPrice),
+      seatsAvailable: input.seatsAvailable as number,
+    },
+  });
 }
 
 describe("event management", () => {
@@ -77,6 +93,63 @@ describe("event management", () => {
     });
   });
 
+  it.each([
+    ["a past start time", "2000-01-01T00:00:00.000Z"],
+    ["a start time one minute ago", new Date(Date.now() - 60_000).toISOString()],
+  ])("rejects event creation with %s", async (_label, startsAt) => {
+    const response = await createEvent(eventInput({ startsAt }));
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    expect(response.body.error.details).toContainEqual({
+      path: ["startsAt"],
+      message: "Event start time must be in the future",
+    });
+  });
+
+  it("creates an event with a future start time", async () => {
+    const response = await createEvent(
+      eventInput({ startsAt: new Date(Date.now() + 60_000).toISOString() }),
+    );
+
+    expect(response.status).toBe(201);
+  });
+
+  it("rejects updating an event to a past start time", async () => {
+    const created = await createEvent();
+    const response = await request(app)
+      .put(`/api/events/${created.body.id}`)
+      .set("Authorization", adminAuthorization)
+      .send(eventInput({ startsAt: "2000-01-01T00:00:00.000Z" }));
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    expect(response.body.error.details).toContainEqual({
+      path: ["startsAt"],
+      message: "Event start time must be in the future",
+    });
+  });
+
+  it("allows updating other fields without changing a past start time", async () => {
+    const existing = await createStoredEvent({
+      eventCode: "EVT-STARTED-UPDATE",
+      startsAt: "2000-01-01T00:00:00.000Z",
+    });
+    const response = await request(app)
+      .put(`/api/events/${existing.id}`)
+      .set("Authorization", adminAuthorization)
+      .send(
+        eventInput({
+          eventCode: existing.eventCode,
+          name: "Renamed Started Event",
+          startsAt: existing.startsAt.toISOString(),
+        }),
+      );
+
+    expect(response.status).toBe(200);
+    expect(response.body.name).toBe("Renamed Started Event");
+  });
+
   it("rejects duplicate event codes on create and update with a clear 409", async () => {
     const first = await createEvent(eventInput({ eventCode: "EVT-DUP-1" }));
     const second = await createEvent(eventInput({ eventCode: "EVT-DUP-2" }));
@@ -113,13 +186,11 @@ describe("event management", () => {
     const unauthenticated = await request(app).get("/api/events");
     expect(unauthenticated.status).toBe(401);
 
-    const past = await createEvent(
-      eventInput({
-        eventCode: "EVT-PAST",
-        name: "Past Event",
-        startsAt: "2000-01-01T00:00:00.000Z",
-      }),
-    );
+    const past = await createStoredEvent({
+      eventCode: "EVT-PAST",
+      name: "Past Event",
+      startsAt: "2000-01-01T00:00:00.000Z",
+    });
     const later = await createEvent(
       eventInput({
         eventCode: "EVT-LATER",
@@ -134,7 +205,7 @@ describe("event management", () => {
         startsAt: "2099-11-01T00:00:00.000Z",
       }),
     );
-    expect([past.status, later.status, sooner.status]).toEqual([201, 201, 201]);
+    expect([later.status, sooner.status]).toEqual([201, 201]);
 
     const response = await request(app)
       .get("/api/events")

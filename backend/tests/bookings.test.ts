@@ -52,6 +52,22 @@ async function createEvent(overrides: Record<string, unknown> = {}) {
   return response.body as { id: string; seatsAvailable: number };
 }
 
+async function createStoredEvent(overrides: Record<string, unknown> = {}) {
+  const input = eventInput(overrides);
+  const event = await prisma.event.create({
+    data: {
+      eventCode: input.eventCode as string,
+      name: input.name as string,
+      venue: input.venue as string,
+      category: input.category as "CONCERT" | "CONFERENCE" | "SPORTS" | "THEATRE",
+      startsAt: new Date(input.startsAt as string),
+      ticketPrice: String(input.ticketPrice),
+      seatsAvailable: input.seatsAvailable as number,
+    },
+  });
+  return { id: event.id, seatsAvailable: event.seatsAvailable };
+}
+
 async function bookingState(eventId: string) {
   const [event, bookings] = await Promise.all([
     prisma.event.findUniqueOrThrow({ where: { id: eventId } }),
@@ -133,7 +149,7 @@ describe("event bookings", () => {
   ])(
     "rejects an event starting %s without changing state",
     async (_label, startsAt) => {
-      const event = await createEvent({ startsAt });
+      const event = await createStoredEvent({ startsAt });
       const { authorization: userAuthorization } = await createUser();
 
       const response = await request(app)

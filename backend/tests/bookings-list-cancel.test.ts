@@ -48,6 +48,23 @@ async function createEvent(overrides: Record<string, unknown> = {}) {
   return response.body as { id: string; name: string; seatsAvailable: number };
 }
 
+async function createStoredEvent(
+  overrides: { startsAt?: string; seatsAvailable?: number } = {},
+) {
+  const event = await prisma.event.create({
+    data: {
+      eventCode: `EVT-${randomUUID()}`,
+      name: "Booking History Event",
+      venue: "Civic Hall",
+      category: "CONCERT",
+      startsAt: new Date(overrides.startsAt ?? "2000-01-01T00:00:00.000Z"),
+      ticketPrice: "49.95",
+      seatsAvailable: overrides.seatsAvailable ?? 8,
+    },
+  });
+  return { id: event.id, name: event.name, seatsAvailable: event.seatsAvailable };
+}
+
 async function createBooking(
   userId: string,
   eventId: string,
@@ -178,7 +195,7 @@ describe("POST /api/bookings/:id/cancel", () => {
 
   it("refuses cancellation once the event has started without changing state", async () => {
     const owner = await createUser();
-    const event = await createEvent({
+    const event = await createStoredEvent({
       startsAt: "2000-01-01T00:00:00.000Z",
       seatsAvailable: 6,
     });
