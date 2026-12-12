@@ -206,7 +206,22 @@ The latest captured test and coverage command output is recorded in [docs/test-r
 
 
 
-## My AI Usage
+## Screenshots
+
+### Login & Showcase
+![Login Page](docs/screenshots/login.png)
+
+### Events Dashboard & Physical Ticket Cards
+![Events Dashboard](docs/screenshots/dashboard.png)
+
+### Flashlight Cursor Mode
+![Flashlight Mode](docs/screenshots/flashlight.png)
+
+### My Bookings
+![My Bookings](docs/screenshots/bookings.png)
+
+### Admin Event Management
+![Admin Dashboard](docs/screenshots/admin.png)
 
 ## My AI Usage
 
