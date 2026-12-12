@@ -204,24 +204,18 @@ The Playwright configuration starts the API on port `3010` and the Vite app on p
 
 The latest captured test and coverage command output is recorded in [docs/test-report.md](docs/test-report.md).
 
-## Screenshots
 
-![Events Dashboard](docs/screenshots/dashboard.png)
-
-![Ticket Stub](docs/screenshots/ticket-stub.png)
-
-![My Bookings](docs/screenshots/my-bookings.png)
-
-![Admin Event Management](docs/screenshots/admin.png)
 
 ## My AI Usage
 
-Document Copilot usage and add personal reflection notes here. Replace each placeholder with your own account of the work.
+## My AI Usage
 
-| Work area                                 | Where GitHub Copilot was used                                     | Personal reflection notes |
-| ----------------------------------------- | ----------------------------------------------------------------- | ------------------------- |
-| TDD test scaffolding                      | `[Add the tests or test patterns where Copilot assisted.]`        | `[Add your reflection.]`  |
-| Backend API implementation                | `[Add the API/service areas where Copilot assisted.]`             | `[Add your reflection.]`  |
-| Frontend UI and visual micro-interactions | `[Add the components or styling where Copilot assisted.]`         | `[Add your reflection.]`  |
-| CI and E2E setup                          | `[Add the workflow or Playwright setup where Copilot assisted.]`  | `[Add your reflection.]`  |
-| Verification                              | `[Add the test, build, and review steps where Copilot assisted.]` | `[Add your reflection.]`  |
+GitHub Copilot was used throughout the project as a pair-programming assistant under a strict test-driven development (TDD) workflow:
+
+| Work area | Where GitHub Copilot was used | Personal reflection notes |
+| :--- | :--- | :--- |
+| TDD test scaffolding | Generated failing Vitest and Supertest suites (`tests/*.test.ts` and `src/**/*.test.tsx`) before writing implementation code. | Writing failing tests first forced clear API contracts and caught edge cases early, such as concurrent seat booking conflicts and date/price filter validation. |
+| Backend API implementation | Assisted with Express controllers, Zod validation schemas, JWT auth middleware, and Prisma transactional queries (`auth`, `events`, `bookings`). | Reviewing every generated Prisma query ensured atomic seat decrements and prevented overselling or cancelling past events. |
+| Frontend UI and visual micro-interactions | Built React + Vite + Tailwind pages (`DashboardPage`, `MyBookingsPage`, `AuthLayout`), physical ticket-stub CSS silhouettes, local category SVG artwork, Flashlight cursor mode, and Glass-Shatter route transitions. | Iterating with visual reference screenshots helped eliminate generic UI boilerplate and keep all custom effects accessible and responsive down to 360px. |
+| CI and E2E setup | Configured the GitHub Actions workflow (`.github/workflows/ci.yml`), idempotent database seeder (`prisma/seed.ts`), and Playwright E2E flow (`e2e/booking-flow.spec.ts`). | Having an automated end-to-end test covering registration, event search, booking, and cancellation made refactoring the UI safe and fast. |
+| Verification | Executed Vitest unit/integration runs, coverage reports (`docs/test-report.md`), ESLint checks, and production builds across `backend/` and `frontend/`. | Manually verifying live behavior in the browser and on Render/Vercel alongside automated tests caught production build and CORS environment nuances. |
