@@ -57,6 +57,12 @@ function localInputDate(value: string) {
   return new Date(value).toISOString().slice(0, 16)
 }
 
+function currentLocalDateTime() {
+  const now = new Date()
+  now.setSeconds(0, 0)
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+}
+
 function valuesForEvent(event: ManagedEvent): EventFormValues {
   return {
     eventCode: event.eventCode,
@@ -309,7 +315,7 @@ function AdminWorkspace() {
               <label className="filter-field" htmlFor="event-category"><span>Category</span><select id="event-category" value={formValues.category} onChange={(event) => setFormValues((current) => ({ ...current, category: event.target.value as EventCategory }))}>
                 <option value="CONCERT">Concert</option><option value="CONFERENCE">Conference</option><option value="SPORTS">Sports</option><option value="THEATRE">Theatre</option>
               </select></label>
-              <label className="filter-field" htmlFor="event-starts-at"><span>Start date and time</span><input id="event-starts-at" required type="datetime-local" value={formValues.startsAt} onChange={(event) => setFormValues((current) => ({ ...current, startsAt: event.target.value }))} /></label>
+              <label className="filter-field" htmlFor="event-starts-at"><span>Start date and time</span><input id="event-starts-at" required min={isCreating ? currentLocalDateTime() : undefined} type="datetime-local" value={formValues.startsAt} onChange={(event) => setFormValues((current) => ({ ...current, startsAt: event.target.value }))} /></label>
               <label className="filter-field" htmlFor="event-price"><span>Ticket price</span><input id="event-price" required min="0" step="0.01" type="number" value={formValues.ticketPrice} onChange={(event) => setFormValues((current) => ({ ...current, ticketPrice: event.target.value }))} /></label>
               <label className="filter-field" htmlFor="event-seats"><span>Available seats</span><input id="event-seats" required min="0" step="1" type="number" value={formValues.seatsAvailable} onChange={(event) => setFormValues((current) => ({ ...current, seatsAvailable: Number(event.target.value) }))} /></label>
               <div className="dialog-actions">

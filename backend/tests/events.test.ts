@@ -186,7 +186,7 @@ describe("event management", () => {
     const unauthenticated = await request(app).get("/api/events");
     expect(unauthenticated.status).toBe(401);
 
-    const past = await createStoredEvent({
+    await createStoredEvent({
       eventCode: "EVT-PAST",
       name: "Past Event",
       startsAt: "2000-01-01T00:00:00.000Z",

@@ -55,6 +55,23 @@ function eventNotFoundError(): Error & { code: string; status: number } {
   return error;
 }
 
+function eventStartTimeValidationError(): Error & {
+  code: string;
+  status: number;
+  details: { path: string[]; message: string }[];
+} {
+  const message = "Event start time must be in the future";
+  const error = new Error(message) as Error & {
+    code: string;
+    status: number;
+    details: { path: string[]; message: string }[];
+  };
+  error.code = "VALIDATION_ERROR";
+  error.status = 400;
+  error.details = [{ path: ["startsAt"], message }];
+  return error;
+}
+
 function eventBookingConflictError(): Error & { code: string; status: number } {
   const error = new Error("Event is unavailable for booking") as Error & {
     code: string;
@@ -116,6 +133,11 @@ function toPrismaData(input: EventInput) {
 }
 
 export async function createEvent(input: EventInput) {
+  const now = new Date();
+  if (new Date(input.startsAt) <= now) {
+    throw eventStartTimeValidationError();
+  }
+
   try {
     return await prisma.event.create({ data: toPrismaData(input) });
   } catch (error) {
@@ -124,7 +146,24 @@ export async function createEvent(input: EventInput) {
 }
 
 export async function updateEvent(id: string, input: EventInput) {
+  const now = new Date();
   try {
+    const existing = await prisma.event.findUnique({
+      where: { id },
+      select: { startsAt: true },
+    });
+    if (!existing) {
+      throw eventNotFoundError();
+    }
+
+    const startsAt = new Date(input.startsAt);
+    if (
+      startsAt.getTime() !== existing.startsAt.getTime() &&
+      startsAt <= now
+    ) {
+      throw eventStartTimeValidationError();
+    }
+
     return await prisma.event.update({
       where: { id },
       data: toPrismaData(input),
