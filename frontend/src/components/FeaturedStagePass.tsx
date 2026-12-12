@@ -27,6 +27,8 @@ export function FeaturedStagePass() {
       onPointerLeave={resetPointer}
       style={pointerStyle}
     >
+      <span className="pass-stack-layer pass-stack-layer-back" aria-hidden="true" />
+      <span className="pass-stack-layer pass-stack-layer-front" aria-hidden="true" />
       <div className="featured-pass-heading">
         <span>FEATURED STAGE PASS</span>
         <span className="pass-perforated-code">NO. 02841</span>
@@ -41,8 +43,10 @@ export function FeaturedStagePass() {
           <span>ADMIT ONE</span>
           <strong className="tabular-data">$38.00</strong>
         </div>
-        <span className="featured-barcode" aria-hidden="true" />
-        <span className="featured-serial tabular-data">MS-02841</span>
+        <div className="featured-barcode-column" aria-hidden="true">
+          <span className="featured-barcode" />
+          <span className="featured-serial tabular-data">MS-02841</span>
+        </div>
       </div>
     </article>
   )

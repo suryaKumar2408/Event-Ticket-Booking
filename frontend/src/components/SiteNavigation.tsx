@@ -12,7 +12,7 @@ export function SiteNavigation() {
       <div className="site-masthead-inner">
         <Link className="wordmark" to="/" aria-label="Event Ticket Booking home">
           <span className="brand-stub" aria-hidden="true">ETB</span>
-          <span>EVENT TICKET BOOKING</span>
+          <span className="wordmark-text">EVENT TICKET BOOKING</span>
         </Link>
         <nav className="dashboard-nav" aria-label="Main navigation">
           <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">Events</Link>

@@ -35,6 +35,14 @@ const categoryLabels: Record<EventCategory, string> = {
   THEATRE: 'Theatre',
 }
 
+const quickCategories: Array<{ value: EventCategory | ''; label: string }> = [
+  { value: '', label: 'All' },
+  { value: 'CONCERT', label: 'Concert' },
+  { value: 'CONFERENCE', label: 'Conference' },
+  { value: 'SPORTS', label: 'Sports' },
+  { value: 'THEATRE', label: 'Theater' },
+]
+
 function filtersFromParams(params: URLSearchParams): EventFilters {
   return {
     name: params.get('name') ?? '',
@@ -149,23 +157,31 @@ function TicketCard({
       onPointerMove={trackPointer}
       style={{ '--card-order': index } as CSSProperties}
     >
-      <div className="ticket-rule" aria-hidden="true"><span>{event.eventCode}</span><span>ADMIT ONE</span></div>
-      <div className="ticket-content">
-        <div className="event-heading">
-          <div>
-            <p className="event-category">{categoryLabels[event.category]}</p>
-            <h2>{event.name}</h2>
+      <div className="event-ticket-main">
+        <div className="ticket-rule" aria-hidden="true"><span>{event.eventCode}</span><span>LIVE ACCESS / 01</span></div>
+        <div className="ticket-content">
+          <div className="event-heading">
+            <div>
+              <p className="event-category">{categoryLabels[event.category]}</p>
+              <h2>{event.name}</h2>
+            </div>
+            <span className="available-seats">{event.seatsAvailable} available</span>
           </div>
-          <span className="available-seats">{event.seatsAvailable} available</span>
+          <dl className="event-details">
+            <div><dt>Venue</dt><dd>{event.venue}</dd></div>
+            <div><dt>Date</dt><dd className="tabular-data">{formatEventDate(event.startsAt)}</dd></div>
+            <div><dt>Ticket</dt><dd className="tabular-data">{formatPrice(event.ticketPrice)} per ticket</dd></div>
+          </dl>
+          {!isSoldOut && hasStarted && (
+            <p className="availability-reason">This event has already started.</p>
+          )}
         </div>
-        <dl className="event-details">
-          <div><dt>Venue</dt><dd>{event.venue}</dd></div>
-          <div><dt>Date</dt><dd className="tabular-data">{formatEventDate(event.startsAt)}</dd></div>
-          <div><dt>Ticket</dt><dd className="tabular-data">{formatPrice(event.ticketPrice)} per ticket</dd></div>
-        </dl>
-        {!isSoldOut && hasStarted && (
-          <p className="availability-reason">This event has already started.</p>
-        )}
+      </div>
+      <aside className="event-ticket-stub" aria-label="Ticket purchase">
+        <div className="event-stub-heading">
+          <span>ADMIT ONE</span>
+          <strong className="tabular-data">{formatPrice(event.ticketPrice)} / seat</strong>
+        </div>
         <div className="booking-controls">
           <div className="quantity-control" aria-label="Ticket quantity controls">
             <PrimaryButton
@@ -202,7 +218,11 @@ function TicketCard({
             {isSoldOut ? 'Sold out' : hasStarted ? 'Already started' : isBooking ? 'Booking...' : 'Book tickets'}
           </PrimaryButton>
         </div>
-      </div>
+        <div className="ticket-stub-barcode" aria-hidden="true">
+          <span className="ticket-barcode-lines" />
+          <span className="ticket-barcode-serial">{event.eventCode}</span>
+        </div>
+      </aside>
     </article>
   )
 }
@@ -256,6 +276,11 @@ function DashboardContent({
 
   function updateFilter(field: keyof EventFilters, value: string) {
     setFilters((current) => ({ ...current, [field]: value }))
+  }
+
+  function resetFilters() {
+    setFilters({ name: '', venue: '', category: '', dateFrom: '', dateTo: '', minPrice: '', maxPrice: '' })
+    setSearchParams(new URLSearchParams())
   }
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -313,13 +338,30 @@ function DashboardContent({
 
   return (
     <main className="event-dashboard">
-      <div className="ticket-office">
-        <section className="dashboard-heading">
-          <p className="eyebrow">THE EVENT EDITION / 01</p>
-          <h1>Find your next night out.</h1>
-          <p className="dashboard-intro">A considered list of live events, ready when you are.</p>
-        </section>
-        <form className="event-filters" onSubmit={applyFilters}>
+      <section className="dashboard-hero">
+        <div className="dashboard-hero-inner">
+          <section className="dashboard-heading">
+            <p className="eyebrow">THE EVENT EDITION / 01</p>
+            <h1>Find your next night out.</h1>
+            <p className="dashboard-intro">A considered list of live events, ready when you are.</p>
+          </section>
+        </div>
+      </section>
+      <div className="ticket-office dashboard-content">
+        <form className="event-filters" aria-label="Event filters" onSubmit={applyFilters}>
+          <div className="quick-filter-row" aria-label="Quick category filters">
+            {quickCategories.map(({ value, label }) => (
+              <button
+                key={label}
+                type="button"
+                className="quick-filter-pill"
+                aria-pressed={filters.category === value}
+                onClick={() => updateFilter('category', value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="filter-fields">
             <label htmlFor="search-name" className={`filter-field filter-wide ${filters.name ? 'filter-active' : ''}`}>
               <span>Name</span>
@@ -355,7 +397,10 @@ function DashboardContent({
               <input id="search-max-price" min="0" step="0.01" type="number" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
             </label>
           </div>
-          <PrimaryButton className="apply-filters" type="submit">Apply filters</PrimaryButton>
+          <div className="filter-actions">
+            <button className="reset-filters" type="button" onClick={resetFilters}>Reset filters</button>
+            <PrimaryButton className="apply-filters" type="submit">Apply filters</PrimaryButton>
+          </div>
         </form>
         {bookingError && <p className="dashboard-alert" role="alert">{bookingError}</p>}
         <section className="event-feed" aria-label="Upcoming events" aria-busy={isLoading}>

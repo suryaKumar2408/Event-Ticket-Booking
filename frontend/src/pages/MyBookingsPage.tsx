@@ -145,39 +145,47 @@ export function MyBookingsPage() {
                   onPointerMove={trackSpotlight}
                   style={{ '--card-order': index } as React.CSSProperties}
                 >
-                  <div className="ticket-perforation" aria-hidden="true"><span>{booking.id.slice(0, 8).toUpperCase()}</span><span>BOOKING STUB</span></div>
-                  <div className="history-ticket-content">
-                    <div className="history-title-row">
-                      <div>
-                        <p className="eyebrow">{booking.event.venue}</p>
-                        <h2>{booking.event.name}</h2>
+                  <div className="history-ticket-main">
+                    <div className="ticket-perforation" aria-hidden="true"><span>{booking.id.slice(0, 8).toUpperCase()}</span><span>BOOKING RECORD</span></div>
+                    <div className="history-ticket-content">
+                      <div className="history-title-row">
+                        <div>
+                          <p className="eyebrow">{booking.event.venue}</p>
+                          <h2>{booking.event.name}</h2>
+                        </div>
                       </div>
-                      <span className={`booking-status ${booking.status === 'CONFIRMED' ? 'status-confirmed' : 'status-cancelled'}`}>
-                        {booking.status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}
-                      </span>
+                      <dl className="history-metadata">
+                        <div><dt>Event date</dt><dd className="tabular-data">{formatTimestamp(booking.event.startsAt)}</dd></div>
+                        <div><dt>Booked</dt><dd className="tabular-data">{formatTimestamp(booking.bookedAt)}</dd></div>
+                        <div><dt>Tickets</dt><dd className="tabular-data">{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</dd></div>
+                        <div><dt>Total</dt><dd className="history-total tabular-data">{formatPrice(booking.totalPrice)}</dd></div>
+                      </dl>
+                      {booking.status === 'CONFIRMED' && !canCancel && (
+                        <p className="past-note">Event has started</p>
+                      )}
+                      {canCancel && (
+                        <div className="history-actions">
+                          <PrimaryButton
+                            className="destructive-button"
+                            type="button"
+                            disabled={cancellingId === booking.id}
+                            onClick={() => setConfirmation(booking)}
+                          >
+                            {cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}
+                          </PrimaryButton>
+                        </div>
+                      )}
                     </div>
-                    <dl className="history-metadata">
-                      <div><dt>Event date</dt><dd className="tabular-data">{formatTimestamp(booking.event.startsAt)}</dd></div>
-                      <div><dt>Booked</dt><dd className="tabular-data">{formatTimestamp(booking.bookedAt)}</dd></div>
-                      <div><dt>Tickets</dt><dd className="tabular-data">{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</dd></div>
-                      <div><dt>Total</dt><dd className="history-total tabular-data">{formatPrice(booking.totalPrice)}</dd></div>
-                    </dl>
-                    {booking.status === 'CONFIRMED' && !canCancel && (
-                      <p className="past-note">Event has started</p>
-                    )}
-                    {canCancel && (
-                      <div className="history-actions">
-                        <PrimaryButton
-                          className="destructive-button"
-                          type="button"
-                          disabled={cancellingId === booking.id}
-                          onClick={() => setConfirmation(booking)}
-                        >
-                          {cancellingId === booking.id ? 'Cancelling...' : 'Cancel booking'}
-                        </PrimaryButton>
-                      </div>
-                    )}
                   </div>
+                  <aside className="history-ticket-stub" aria-label="Booking ticket stub">
+                    <span className="stub-admit-label">ADMIT ONE</span>
+                    <span className={`booking-status ${booking.status === 'CONFIRMED' ? 'status-confirmed' : 'status-cancelled'}`}>
+                      {booking.status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}
+                    </span>
+                    <strong className="stub-ticket-count tabular-data">{booking.tickets} {booking.tickets === 1 ? 'TICKET' : 'TICKETS'}</strong>
+                    <span className="ticket-barcode-lines" aria-hidden="true" />
+                    <span className="ticket-barcode-serial" aria-hidden="true">{booking.id.slice(0, 10).toUpperCase()}</span>
+                  </aside>
                 </article>
               )
             })}

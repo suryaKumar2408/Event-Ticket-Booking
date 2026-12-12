@@ -11,12 +11,17 @@ export function AuthLayout({
   children: ReactNode
 }) {
   return (
-    <main className="ticket-office">
+    <main className="auth-experience">
       <section className="auth-spread">
         <div className="auth-editorial">
-          <p className="eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
-          <p className="editorial-note">A good night begins with a ticket.</p>
+          <div className="auth-stage-copy">
+            <p className="eyebrow">THE NIGHT IS YOURS / LIVE ACCESS</p>
+            <h1>{title}</h1>
+            <p className="editorial-note">A good night begins with a ticket.</p>
+            <div className="auth-ticker" aria-label="Live venue and curated drop">
+              <span>NOW BOOKING</span><strong>BLUE ROOM THEATRE</strong><span>CURATED DROP / 04</span>
+            </div>
+          </div>
           <FeaturedStagePass />
           <div className="edition-line"><span>LIVE EVENTS</span><span>01 / 01</span></div>
         </div>
