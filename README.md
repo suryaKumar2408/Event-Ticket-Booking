@@ -8,6 +8,19 @@ A full-stack event ticket booking platform with a React client and a TypeScript/
 - Backend API: [https://event-ticket-booking-vzbd.onrender.com](https://event-ticket-booking-vzbd.onrender.com)
 - Health check: [https://event-ticket-booking-vzbd.onrender.com/api/health](https://event-ticket-booking-vzbd.onrender.com/api/health)
 
+## Demo Accounts
+
+Use these on the live site: https://event-ticket-booking-delta.vercel.app
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `AdminPassword123!` |
+| User | Register your own account on the Create account page | |
+
+These credentials are for demonstration only. After signing in as the admin, an **Admin** link appears in the top navigation. It opens `/admin/events`, where you can add, edit and delete events and add seats.
+
+Registering always creates a normal user. Administrators come only from the seed script (`npm run seed` in `backend/`, using the `ADMIN_*` values in `backend/.env`).
+
 ## Features
 
 - JWT-based registration and login, with `USER` and `ADMIN` roles enforced by backend middleware.
