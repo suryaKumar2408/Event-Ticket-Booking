@@ -157,6 +157,19 @@ describe('DashboardPage search and filters', () => {
 })
 
 describe('DashboardPage event cards and booking', () => {
+  it('shows the event date in a dedicated ticket date block', async () => {
+    server.use(searchHandler([makeEvent({ startsAt: '2030-06-15T20:00:00.000Z' })]))
+    renderDashboard()
+
+    const card = await screen.findByRole('article', { name: /the late set/i })
+    const displayedDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+      .format(new Date('2030-06-15T20:00:00.000Z'))
+      .replace(',', '')
+    expect(within(card).getByLabelText('Event date block')).toHaveTextContent(
+      new RegExp(displayedDate.replace(' ', '\\s*'), 'i'),
+    )
+  })
+
   it('updates ticket quantity and live total price', async () => {
     const user = userEvent.setup()
     server.use(searchHandler([makeEvent({ ticketPrice: '24.50' })]))
