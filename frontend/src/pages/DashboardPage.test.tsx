@@ -168,6 +168,7 @@ describe('DashboardPage event cards and booking', () => {
     expect(within(card).getByLabelText('Event date block')).toHaveTextContent(
       new RegExp(displayedDate.replace(' ', '\\s*'), 'i'),
     )
+    expect(card.querySelector('.ticket-rule')).toHaveTextContent('Concert')
   })
 
   it('updates ticket quantity and live total price', async () => {
