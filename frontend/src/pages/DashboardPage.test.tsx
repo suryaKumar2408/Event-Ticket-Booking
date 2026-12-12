@@ -50,6 +50,14 @@ function searchHandler(response: EventFixture[] = [makeEvent()]) {
 }
 
 describe('DashboardPage search and filters', () => {
+  it('uses whole currency units for minimum and maximum price filters', () => {
+    server.use(searchHandler())
+    renderDashboard()
+
+    expect(screen.getByLabelText('Minimum price')).toHaveAttribute('step', '1')
+    expect(screen.getByLabelText('Maximum price')).toHaveAttribute('step', '1')
+  })
+
   it('synchronizes quick category filters with the select and resets all URL filters', async () => {
     const user = userEvent.setup()
     server.use(searchHandler())
