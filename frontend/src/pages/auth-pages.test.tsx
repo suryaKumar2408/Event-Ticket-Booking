@@ -59,6 +59,14 @@ describe('RegisterPage', () => {
 })
 
 describe('LoginPage', () => {
+  it('uses the functional auth showcase copy without decorative placeholders', () => {
+    renderAuthPage(<LoginPage />)
+
+    expect(screen.getByRole('heading', { name: 'Event ticketing made simple.' })).toBeInTheDocument()
+    expect(screen.getByText('Find the event that will be yours.')).toBeInTheDocument()
+    expect(screen.queryByText(/THE NIGHT IS YOURS|LIVE ACCESS|BLUE ROOM THEATRE|CURATED DROP/i)).not.toBeInTheDocument()
+  })
+
   it('shows validation errors for an invalid email and missing password', async () => {
     const user = userEvent.setup()
     renderAuthPage(<LoginPage />)
