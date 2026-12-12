@@ -18,6 +18,7 @@ type BookingFixture = {
     name: string
     venue: string
     startsAt: string
+    category: 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
   }
 }
 
@@ -33,6 +34,7 @@ function makeBooking(overrides: Partial<BookingFixture> = {}): BookingFixture {
       name: 'Winter Strings',
       venue: 'Foundry Hall',
       startsAt: '2030-01-15T20:00:00.000Z',
+      category: 'CONCERT',
     },
     ...overrides,
   }
@@ -74,6 +76,7 @@ describe('MyBookingsPage booking history', () => {
     renderBookings()
 
     const confirmedCard = await screen.findByRole('article', { name: /winter strings/i })
+    expect(confirmedCard).toHaveAttribute('data-ticket-art', '/events/concert.svg')
     expect(within(confirmedCard).getByText('Confirmed')).toBeInTheDocument()
     expect(within(confirmedCard).getByText('2 tickets')).toBeInTheDocument()
     expect(within(confirmedCard).getByText('$72.00')).toBeInTheDocument()
