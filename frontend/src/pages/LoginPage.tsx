@@ -37,7 +37,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout eyebrow="WELCOME BACK" title="The night is still young.">
+    <AuthLayout eyebrow="WELCOME BACK">
       <form className="auth-form" noValidate onSubmit={handleSubmit}>
         <div className="form-heading">
           <p className="eyebrow">YOUR ACCOUNT</p>

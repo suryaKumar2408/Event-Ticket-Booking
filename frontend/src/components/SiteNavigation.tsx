@@ -1,10 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useOptionalAuth } from '../auth/AuthContext'
+import { useFlashlight } from '../hooks/useFlashlight'
 
 export function SiteNavigation() {
   const auth = useOptionalAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const flashlight = useFlashlight()
   const isAdmin = auth?.user?.role === 'ADMIN'
 
   return (
@@ -27,30 +29,41 @@ export function SiteNavigation() {
             </Link>
           )}
         </nav>
-        <div className="nav-account">
-          {auth?.user ? (
-            <>
-              <Link className="user-badge" to="/account" aria-label={`Your account, ${auth.user.name}`}>
-                <span className="user-badge-name">{auth.user.name}</span>
-                <span className="user-badge-role">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
-              </Link>
-              <button
-                className="sign-out-button"
-                type="button"
-                onClick={() => {
-                  auth.logout()
-                  navigate('/login', { replace: true })
-                }}
-              >
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link className="nav-auth-link" to="/login">Sign in</Link>
-              <Link className="nav-create-link" to="/register">Create account</Link>
-            </>
-          )}
+        <div className="nav-tools">
+          <button
+            aria-pressed={flashlight.enabled}
+            className="flashlight-toggle"
+            disabled={flashlight.reducedMotion}
+            type="button"
+            onClick={flashlight.toggle}
+          >
+            Flashlight
+          </button>
+          <div className="nav-account">
+            {auth?.user ? (
+              <>
+                <Link className="user-badge" to="/account" aria-label={`Your account, ${auth.user.name}`}>
+                  <span className="user-badge-name">{auth.user.name}</span>
+                  <span className="user-badge-role">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
+                </Link>
+                <button
+                  className="sign-out-button"
+                  type="button"
+                  onClick={() => {
+                    auth.logout()
+                    navigate('/login', { replace: true })
+                  }}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="nav-auth-link" to="/login">Sign in</Link>
+                <Link className="nav-create-link" to="/register">Create account</Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </header>

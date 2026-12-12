@@ -3,11 +3,9 @@ import { FeaturedStagePass } from './FeaturedStagePass'
 
 export function AuthLayout({
   eyebrow,
-  title,
   children,
 }: {
   eyebrow: string
-  title: string
   children: ReactNode
 }) {
   return (
@@ -15,15 +13,18 @@ export function AuthLayout({
       <section className="auth-spread">
         <div className="auth-editorial">
           <div className="auth-stage-copy">
-            <p className="eyebrow">THE NIGHT IS YOURS / LIVE ACCESS</p>
-            <h1>{title}</h1>
-            <p className="editorial-note">A good night begins with a ticket.</p>
-            <div className="auth-ticker" aria-label="Live venue and curated drop">
-              <span>NOW BOOKING</span><strong>BLUE ROOM THEATRE</strong><span>CURATED DROP / 04</span>
+            <p className="eyebrow">EVENTS AND TICKETS</p>
+            <h1>Event ticketing made simple.</h1>
+            <p className="editorial-note">Find the event that will be yours.</p>
+            <p className="auth-value-note">Browse live events, compare ticket prices, and keep every booking in one place.</p>
+            <div className="auth-event-collage" aria-label="Event categories">
+              <div className="auth-collage-tile auth-collage-concert"><span>Concert</span></div>
+              <div className="auth-collage-tile auth-collage-theater"><span>Theater</span></div>
+              <div className="auth-collage-tile auth-collage-sports"><span>Sports</span></div>
+              <div className="auth-collage-tile auth-collage-conference"><span>Conference</span></div>
             </div>
           </div>
           <FeaturedStagePass />
-          <div className="edition-line"><span>LIVE EVENTS</span><span>01 / 01</span></div>
         </div>
         <section className="auth-panel" aria-label={eyebrow}>
           {children}

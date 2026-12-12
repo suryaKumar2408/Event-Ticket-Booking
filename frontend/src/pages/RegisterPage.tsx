@@ -41,7 +41,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout eyebrow="JOIN THE GUEST LIST" title="Your next story starts here.">
+    <AuthLayout eyebrow="JOIN THE GUEST LIST">
       <form className="auth-form" noValidate onSubmit={handleSubmit}>
         <div className="form-heading">
           <p className="eyebrow">NEW ACCOUNT</p>

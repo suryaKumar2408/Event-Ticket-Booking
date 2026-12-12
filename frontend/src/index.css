@@ -1,18 +1,18 @@
 @import 'tailwindcss';
 
 :root {
-  --canvas: #0e1518;
-  --ticket-surface: #132936;
-  --accent: #e76f51;
+  --canvas: #111315;
+  --ticket-surface: #1b2026;
+  --accent: #ef6f4d;
   --amber: #f3ae52;
   --amber-hover: #ffb703;
-  --coral: #e76f51;
-  --navy-ink: #0e1518;
-  --ice: #f4efe6;
-  --metadata: #bbe1fa;
-  --confirmed: #2ec4b6;
-  --danger: #e63946;
-  --surface: var(--canvas);
+  --coral: #ef6f4d;
+  --navy-ink: #111315;
+  --ice: #f5f3ee;
+  --metadata: #c4c0b7;
+  --confirmed: #8db99a;
+  --danger: #ef6f4d;
+  --surface: #16191d;
   --ink: var(--ice);
   --muted-ink: var(--metadata);
   --hairline: var(--metadata);

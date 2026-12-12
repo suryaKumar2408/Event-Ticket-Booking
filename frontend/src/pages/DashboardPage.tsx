@@ -100,6 +100,14 @@ function formatEventDate(value: string): string {
   }).format(new Date(value))
 }
 
+function formatTicketDate(value: string): { month: string; day: string } {
+  const date = new Date(value)
+  return {
+    month: new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date).toUpperCase(),
+    day: new Intl.DateTimeFormat('en-US', { day: '2-digit' }).format(date),
+  }
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   return 'Events could not be loaded. Please try again.'
@@ -137,6 +145,7 @@ function TicketCard({
   const isSoldOut = event.seatsAvailable === 0
   const isUnavailable = isSoldOut || hasStarted
   const total = Number(event.ticketPrice) * quantity
+  const ticketDate = formatTicketDate(event.startsAt)
 
   function trackPointer(eventPointer: PointerEvent<HTMLElement>) {
     const bounds = eventPointer.currentTarget.getBoundingClientRect()
@@ -153,19 +162,28 @@ function TicketCard({
   return (
     <article
       aria-label={event.name}
-      className="event-ticket"
+      className={`event-ticket event-ticket-${event.category.toLowerCase()}`}
       onPointerMove={trackPointer}
       style={{ '--card-order': index } as CSSProperties}
     >
       <div className="event-ticket-main">
-        <div className="ticket-rule" aria-hidden="true"><span>{event.eventCode}</span><span>LIVE ACCESS / 01</span></div>
+        <div className="ticket-rule" aria-hidden="true">
+          <span>{categoryLabels[event.category]}</span>
+          <span>{event.eventCode}</span>
+        </div>
         <div className="ticket-content">
-          <div className="event-heading">
-            <div>
-              <p className="event-category">{categoryLabels[event.category]}</p>
-              <h2>{event.name}</h2>
+          <div className="event-card-heading">
+            <div className="ticket-date-block tabular-data" aria-label="Event date block">
+              <span>{ticketDate.month}</span>
+              <strong>{ticketDate.day}</strong>
             </div>
-            <span className="available-seats">{event.seatsAvailable} available</span>
+            <div className="event-heading">
+              <div>
+                <p className="event-category">{categoryLabels[event.category]}</p>
+                <h2>{event.name}</h2>
+              </div>
+              <span className="available-seats">{event.seatsAvailable} available</span>
+            </div>
           </div>
           <dl className="event-details">
             <div><dt>Venue</dt><dd>{event.venue}</dd></div>
@@ -341,9 +359,8 @@ function DashboardContent({
       <section className="dashboard-hero">
         <div className="dashboard-hero-inner">
           <section className="dashboard-heading">
-            <p className="eyebrow">THE EVENT EDITION / 01</p>
             <h1>Find your next night out.</h1>
-            <p className="dashboard-intro">A considered list of live events, ready when you are.</p>
+            <p className="dashboard-intro">Find concerts, conferences, sports, and theater events near you.</p>
           </section>
         </div>
       </section>
@@ -390,11 +407,11 @@ function DashboardContent({
             </label>
             <label htmlFor="search-min-price" className={`filter-field ${filters.minPrice ? 'filter-active' : ''}`}>
               <span>Minimum price</span>
-              <input id="search-min-price" min="0" step="0.01" type="number" value={filters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} />
+              <input id="search-min-price" min="0" step="1" type="number" value={filters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} />
             </label>
             <label htmlFor="search-max-price" className={`filter-field ${filters.maxPrice ? 'filter-active' : ''}`}>
               <span>Maximum price</span>
-              <input id="search-max-price" min="0" step="0.01" type="number" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
+              <input id="search-max-price" min="0" step="1" type="number" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
             </label>
           </div>
           <div className="filter-actions">

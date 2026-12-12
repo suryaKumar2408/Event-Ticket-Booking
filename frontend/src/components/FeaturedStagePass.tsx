@@ -21,7 +21,7 @@ export function FeaturedStagePass() {
 
   return (
     <article
-      aria-label="Featured Stage Pass"
+      aria-label="Ticket preview"
       className="featured-stage-pass"
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
@@ -30,22 +30,22 @@ export function FeaturedStagePass() {
       <span className="pass-stack-layer pass-stack-layer-back" aria-hidden="true" />
       <span className="pass-stack-layer pass-stack-layer-front" aria-hidden="true" />
       <div className="featured-pass-heading">
-        <span>FEATURED STAGE PASS</span>
-        <span className="pass-perforated-code">NO. 02841</span>
+          <span>TICKET PREVIEW</span>
+          <span className="pass-perforated-code">EVENT DETAILS</span>
       </div>
       <div className="featured-pass-content">
-        <p className="featured-pass-eyebrow">ONE NIGHT ONLY</p>
-        <h2>Midnight Sessions</h2>
-        <p>Blue Room Theatre / Saturday, 9 PM</p>
+        <p className="featured-pass-eyebrow">TICKET DETAILS</p>
+        <h2>Your event ticket</h2>
+        <p>Event details appear here after booking.</p>
       </div>
       <div className="featured-pass-stub">
         <div>
           <span>ADMIT ONE</span>
-          <strong className="tabular-data">$38.00</strong>
+          <strong>Ticket details</strong>
         </div>
         <div className="featured-barcode-column" aria-hidden="true">
           <span className="featured-barcode" />
-          <span className="featured-serial tabular-data">MS-02841</span>
+          <span className="featured-serial tabular-data">BOOKING ID</span>
         </div>
       </div>
     </article>
